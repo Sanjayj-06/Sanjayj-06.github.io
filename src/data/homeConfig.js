@@ -23,11 +23,11 @@ export const homeConfig = {
   designation: 'Research Fellow , IIIT Hyderabad',
   photo: './assets/sanjay.jpg', // Replace with your photo path (e.g., './assets/sanjay.jpg') or Cloudinary URL
   about:
-    'My research interests lie at the intersection of **Software Engineering and Sustainability**, with a focus on developing efficient and sustainable software systems. Experienced in research and mobile/web development, I am passionate about exploring innovative solutions to real-world challenges. I also bring strong leadership experience through organizing and leading technical events.',
+    'My research lies at the intersection of **Software Engineering and Sustainability**, with a focus on developing efficient and sustainable software systems. Currently focusing on **Autonomous Software Engineering** and **AI4SE**. Experienced in research and software development, I am passionate about exploring innovative solutions to real-world challenges. I also bring strong leadership experience through organizing and leading technical events.',
   areasOfInterest:
-    'Development of AI driven Sustainable Software Systems, Reliable LLM Code Generation, Agentic AI in Software Engineering',
+    'Development of AI driven Sustainable Software Systems, Reliable LLM Code Generation, Agentic AI in Software Engineering, Engineering Agentic Pipeline Framework',
   links: {
-    linkedin: 'https://www.linkedin.com/in/sanjayj06/',
+    linkedin: 'https://www.linkedin.com/in/sanjayj06',
     linkedinLabel: 'linkedin.com/in/sanjayj06/',
     github: 'https://github.com/Sanjayj-06',
     githubLabel: 'github.com/Sanjayj-06',

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Check, Copy, Github, Linkedin, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Phone } from 'lucide-react';
 import { css } from '../utils/rnCss';
 import FormattedText from './FormattedText';
 
@@ -66,35 +66,53 @@ export default function HeroSection({ home }) {
           <View style={styles.linksSection}>
             <View style={styles.linksRow}>
               {/* LinkedIn */}
-              <Pressable
-                onPress={() => Linking.openURL(home.links.linkedin)}
-                style={[styles.linkCard, css('pf-action-pill')]}
-              >
-                <View style={styles.iconCircleBlue}>
-                  <Linkedin size={17} color="#1D4ED8" />
-                </View>
-                <View style={styles.linkTextCol}>
-                  <Text style={styles.linkLabel}>LinkedIn</Text>
-                  <Text style={styles.linkValue} numberOfLines={1}>
-                    {home.links.linkedinLabel || home.links.linkedin}
-                  </Text>
-                </View>
-              </Pressable>
+              <View style={[styles.linkCard, css('pf-action-pill')]}>
+                <Pressable
+                  onPress={() => Linking.openURL(home.links.linkedin)}
+                  style={styles.linkMainTap}
+                >
+                  <View style={styles.iconCircleBlue}>
+                    <Linkedin size={17} color="#1D4ED8" />
+                  </View>
+                  <View style={styles.linkTextCol}>
+                    <Text style={styles.linkLabel}>LinkedIn</Text>
+                    <Text style={styles.linkValue} numberOfLines={1}>
+                      {home.links.linkedinLabel || home.links.linkedin}
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() => Linking.openURL(home.links.linkedin)}
+                  style={styles.cardActionBtn}
+                  accessibilityLabel="Open LinkedIn profile"
+                >
+                  <ArrowUpRight size={14} color="#64748B" />
+                </Pressable>
+              </View>
 
-              <Pressable
-                onPress={() => Linking.openURL(home.links.github)}
-                style={[styles.linkCard, css('pf-action-pill')]}
-              >
-                <View style={styles.iconCircleBlue}>
-                  <Github size={17} color="#1D4ED8" />
-                </View>
-                <View style={styles.linkTextCol}>
-                  <Text style={styles.linkLabel}>GitHub</Text>
-                  <Text style={styles.linkValue} numberOfLines={1}>
-                    {home.links.githubLabel || home.links.github}
-                  </Text>
-                </View>
-              </Pressable>
+              <View style={[styles.linkCard, css('pf-action-pill')]}>
+                <Pressable
+                  onPress={() => Linking.openURL(home.links.github)}
+                  style={styles.linkMainTap}
+                >
+                  <View style={styles.iconCircleBlue}>
+                    <Github size={17} color="#1D4ED8" />
+                  </View>
+                  <View style={styles.linkTextCol}>
+                    <Text style={styles.linkLabel}>GitHub</Text>
+                    <Text style={styles.linkValue} numberOfLines={1}>
+                      {home.links.githubLabel || home.links.github}
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  onPress={() => Linking.openURL(home.links.github)}
+                  style={styles.cardActionBtn}
+                  accessibilityLabel="Open GitHub profile"
+                >
+                  <ArrowUpRight size={14} color="#64748B" />
+                </Pressable>
+              </View>
 
               {/* Mail ID */}
               <View style={[styles.linkCard, css('pf-action-pill')]}>
@@ -114,7 +132,7 @@ export default function HeroSection({ home }) {
                 </Pressable>
                 <Pressable
                   onPress={() => handleCopy('email', home.links.email)}
-                  style={styles.copyBtn}
+                  style={styles.cardActionBtn}
                   accessibilityLabel="Copy email"
                 >
                   {copiedKey === 'email' ? (
@@ -143,7 +161,7 @@ export default function HeroSection({ home }) {
                 </Pressable>
                 <Pressable
                   onPress={() => handleCopy('phone', home.links.phone)}
-                  style={styles.copyBtn}
+                  style={styles.cardActionBtn}
                   accessibilityLabel="Copy phone"
                 >
                   {copiedKey === 'phone' ? (
@@ -282,6 +300,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#DBEAFE',
@@ -325,13 +344,12 @@ const styles = StyleSheet.create({
     color: '#0F172A',
     marginTop: 2,
   },
-  copyBtn: {
+  cardActionBtn: {
     width: 30,
     height: 30,
     borderRadius: 8,
     backgroundColor: '#F8FAFC',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 6,
   },
 });
