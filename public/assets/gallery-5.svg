@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs><linearGradient id="g5" x1="0" y1="0" x2="600" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#071D49"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs>
+  <rect width="600" height="420" fill="url(#g5)"/>
+  <rect x="85" y="130" width="260" height="210" rx="16" fill="#FFFFFF" fill-opacity="0.1" stroke="#60A5FA"/>
+  <rect x="375" y="130" width="140" height="210" rx="22" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="395" y="160" width="100" height="120" rx="10" fill="#DBEAFE"/>
+  <path d="M408 246 L432 214 L454 228 L482 188" stroke="#1D4ED8" stroke-width="3.5" fill="none"/>
+  <circle cx="215" cy="235" r="54" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 6"/>
+  <circle cx="215" cy="235" r="24" fill="#60A5FA"/>
+  <text x="85" y="84" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Lab Prototype &amp; Edge Bench</text>
+</svg>

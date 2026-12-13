@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs><linearGradient id="g3" x1="0" y1="0" x2="600" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#EFF6FF"/><stop offset="100%" stop-color="#BFDBFE"/></linearGradient></defs>
+  <rect width="600" height="420" fill="url(#g3)"/>
+  <rect x="75" y="115" width="210" height="240" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="315" y="115" width="210" height="240" rx="14" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="98" y="142" width="164" height="82" rx="8" fill="#DBEAFE"/>
+  <rect x="98" y="242" width="140" height="12" rx="6" fill="#1D4ED8"/>
+  <rect x="98" y="266" width="110" height="10" rx="5" fill="#93C5FD"/>
+  <rect x="338" y="142" width="164" height="12" rx="6" fill="#1D4ED8"/>
+  <rect x="338" y="170" width="164" height="90" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <path d="M356 238 L392 204 L424 222 L476 184" stroke="#2563EB" stroke-width="3" fill="none"/>
+  <text x="75" y="80" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="20" font-weight="700" fill="#0B2D6B">Research Poster Showcase</text>
+</svg>
