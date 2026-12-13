@@ -12,10 +12,9 @@ export const SHEET_CONFIG = {
     leadership: '104422473',
     research: '68276454',
     projects: '1506152950',
-    professionalEngagement: '', // Add this tab's gid after creating it with Title and Photos columns
+    professionalEngagement: '1411572574',
     education: '1598864178',
     testimonials: '1680456767',
-    talks: '302480702',
   },
 };
 

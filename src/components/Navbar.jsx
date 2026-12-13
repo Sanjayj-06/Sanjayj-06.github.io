@@ -12,7 +12,6 @@ const NAV_ITEMS = [
   { id: 'professional-engagement', label: 'Professional Engagement' },
   { id: 'education', label: 'Education' },
   { id: 'testimonials', label: 'Testimonials' },
-  { id: 'talks', label: 'Talks' },
   { id: 'contact', label: 'Contact' },
 ];
 

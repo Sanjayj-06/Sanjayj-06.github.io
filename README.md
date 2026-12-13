@@ -11,13 +11,12 @@ Minimalist Blue & White portfolio website built with **React Native Web + CSS** 
 6. **Professional Engagement** (`Professional Engagement` sheet tab)
 7. **Education** (`Education` sheet tab)
 8. **Testimonials** (`Testimonials` sheet tab)
-9. **Talks** (`Talks` sheet tab)
-10. **Contact**
+9. **Contact**
 
 ## Updating Content
 - **Home section photo & details**: Edit [`src/data/homeConfig.js`](src/data/homeConfig.js) (or drop your photo into `public/assets/`).
 - **All other sections**: Update your connected Google Sheet — changes reflect on the live site automatically upon refresh without rebuilding.
-- **Professional Engagement**: Create a sheet tab with `Title` and `Photos` columns, then add its tab `gid` to `professionalEngagement` in [`src/data/homeConfig.js`](src/data/homeConfig.js). Put photo URLs in `Photos`; separate multiple URLs with commas or new lines.
+- **Professional Engagement**: Uses the `Title`, `Description`, `Video Link`, and `Photo 1`, `Photo 2`, etc. columns in its sheet tab. Photo URLs can be separated with commas or new lines within a cell.
 - **Testimonials**: Use `Name`, `Photo`, `Designation`, `Institution`, and `Content` columns, then add the tab `gid` to `testimonials` in [`src/data/homeConfig.js`](src/data/homeConfig.js). The carousel auto-advances every five seconds and also has manual controls.
 - **Bold text**: Wrap words or phrases with double asterisks, like `Built **reusable tools** for the team`. This works in sheet descriptions and the Home About text. Google Sheets' toolbar formatting is not included in the CSV feed.
 

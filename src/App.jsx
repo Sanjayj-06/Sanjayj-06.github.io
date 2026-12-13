@@ -11,7 +11,6 @@ import ProfessionalEngagementSection from './components/ProfessionalEngagementSe
 import EducationSection from './components/EducationSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import ProjectsSection from './components/ProjectsSection';
-import TalksSection from './components/TalksSection';
 import ContactSection from './components/ContactSection';
 
 const SECTION_IDS = [
@@ -23,7 +22,6 @@ const SECTION_IDS = [
   'professional-engagement',
   'education',
   'testimonials',
-  'talks',
   'contact',
 ];
 
@@ -35,7 +33,6 @@ const INITIAL_SHEETS = {
   education: [],
   testimonials: [],
   projects: [],
-  talks: [],
 };
 
 export default function App() {
@@ -137,11 +134,6 @@ export default function App() {
       />
       <TestimonialsSection
         testimonials={sheetData.testimonials}
-        loading={loading}
-        error={error}
-      />
-      <TalksSection
-        talks={sheetData.talks}
         loading={loading}
         error={error}
       />

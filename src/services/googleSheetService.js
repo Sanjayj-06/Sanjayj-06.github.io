@@ -107,9 +107,9 @@ function splitMediaUrls(raw) {
     .filter((s) => /^https?:\/\//i.test(s) || s.startsWith('./') || s.startsWith('/'));
 }
 
-function collectResearchImages(record) {
-  const imageHeaders = Object.keys(record)
-    .filter((key) => /^(?:images?|image\s*\d+)$/.test(key))
+function collectMediaUrlsFromColumns(record, headerPattern) {
+  const headers = Object.keys(record)
+    .filter((key) => headerPattern.test(key))
     .sort((a, b) => {
       const aNumber = Number(a.match(/(\d+)$/)?.[1] || 0);
       const bNumber = Number(b.match(/(\d+)$/)?.[1] || 0);
@@ -117,7 +117,15 @@ function collectResearchImages(record) {
       return a.localeCompare(b);
     });
 
-  return [...new Set(imageHeaders.flatMap((key) => splitMediaUrls(record[key])))];
+  return [...new Set(headers.flatMap((key) => splitMediaUrls(record[key])))];
+}
+
+function collectResearchImages(record) {
+  return collectMediaUrlsFromColumns(record, /^(?:images?|image\s*\d+)$/);
+}
+
+function collectProfessionalPhotos(record) {
+  return collectMediaUrlsFromColumns(record, /^(?:photos?|photo\s*\d+)$/);
 }
 
 function formatDateRange(start, end) {
@@ -163,34 +171,6 @@ async function fetchTabCsv(gid) {
   return res.text();
 }
 
-export function resolveVideoPlayer(url) {
-  const clean = String(url || '').trim();
-  if (!clean) return { type: 'none', src: '' };
-
-  // YouTube
-  const ytMatch = clean.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
-  );
-  if (ytMatch) {
-    return { type: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}` };
-  }
-
-  // Vimeo
-  const vimeoMatch = clean.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vimeoMatch) {
-    return { type: 'iframe', src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
-  }
-
-  // Google Drive preview
-  const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-  if (driveMatch) {
-    return { type: 'iframe', src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
-  }
-
-  // Direct video (Cloudinary mp4/webm/mov or direct file)
-  return { type: 'video', src: clean };
-}
-
 export async function fetchAllPortfolioSheets() {
   const { tabs } = SHEET_CONFIG;
 
@@ -202,7 +182,6 @@ export async function fetchAllPortfolioSheets() {
     eduCsv,
     testimonialsCsv,
     projCsv,
-    talkCsv,
   ] = await Promise.all([
     fetchTabCsv(tabs.experience),
     fetchTabCsv(tabs.leadership),
@@ -213,7 +192,6 @@ export async function fetchAllPortfolioSheets() {
     fetchTabCsv(tabs.education),
     tabs.testimonials ? fetchTabCsv(tabs.testimonials) : Promise.resolve(''),
     fetchTabCsv(tabs.projects),
-    fetchTabCsv(tabs.talks),
   ]);
 
   const experiences = mapCsvToObjects(expCsv).map((r, i) => ({
@@ -245,7 +223,9 @@ export async function fetchAllPortfolioSheets() {
     ? mapCsvToObjects(professionalEngagementCsv).map((r, i) => ({
         id: r.sno || `engagement-${i}`,
         title: r.title || '',
-        photos: splitMediaUrls(r.photos),
+      description: collectDescriptionPoints(r),
+      videoLink: r['video link'] || '',
+        photos: collectProfessionalPhotos(r),
       }))
     : [];
 
@@ -276,14 +256,6 @@ export async function fetchAllPortfolioSheets() {
     images: splitMediaUrls(r.images),
   }));
 
-  const talks = mapCsvToObjects(talkCsv).map((r, i) => ({
-    id: r.sno || `talk-${i}`,
-    title: r.title || '',
-    description: collectDescriptionPoints(r),
-    monthYear: r['month , year'] || '',
-    videoLink: r['video link'] || '',
-  }));
-
   return {
     experiences,
     leadership,
@@ -292,6 +264,5 @@ export async function fetchAllPortfolioSheets() {
     education,
     testimonials,
     projects,
-    talks,
   };
 }
