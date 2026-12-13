@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { BookOpen, Maximize2, X } from 'lucide-react';
+import { Maximize2, X } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
+import DescriptionList from './DescriptionList';
 import { css } from '../utils/rnCss';
 
 export default function ResearchSection({ research, loading, error }) {
@@ -13,29 +14,21 @@ export default function ResearchSection({ research, loading, error }) {
   return (
     <View nativeID="research" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Scholarship & Inquiry"
-          title="Research & Presentations"
-        />
+        <SectionHeader title="Research & Presentations" />
 
         {research.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Research" />
         ) : (
           <View style={styles.list}>
-            {research.map((item, idx) => (
+            {research.map((item) => (
               <View key={item.id} style={[styles.card, css('pf-card')]}>
-                <View style={styles.badgeRow}>
-                  <View style={styles.indexBadge}>
-                    <Text style={styles.indexText}>{String(idx + 1).padStart(2, '0')}</Text>
-                  </View>
-                  <View style={styles.iconPill}>
-                    <BookOpen size={14} color="#1D4ED8" />
-                  </View>
-                </View>
-
                 {item.title ? <Text style={styles.title}>{item.title}</Text> : null}
                 {item.description ? (
-                  <Text style={styles.description}>{item.description}</Text>
+                  <DescriptionList
+                    description={item.description}
+                    style={styles.description}
+                    containerStyle={styles.descriptionList}
+                  />
                 ) : null}
 
                 {item.images.length > 0 ? (
@@ -114,33 +107,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 26,
   },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
-  },
-  indexBadge: {
-    backgroundColor: '#0B2D6B',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-  },
-  indexText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  iconPill: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: {
     fontSize: 20,
     lineHeight: 28,
@@ -154,6 +120,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#334155',
   },
+  descriptionList: { marginTop: 0 },
   imagesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

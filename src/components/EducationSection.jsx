@@ -9,7 +9,7 @@ export default function EducationSection({ education, loading, error }) {
   return (
     <View nativeID="education" style={[styles.section, css('pf-section-ice')]}>
       <View style={styles.container}>
-        <SectionHeader eyebrow="Academic Background" title="Education" />
+        <SectionHeader title="Education" />
 
         {education.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Education" />

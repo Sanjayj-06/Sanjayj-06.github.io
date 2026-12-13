@@ -3,16 +3,14 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { Calendar, Users } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
+import DescriptionList from './DescriptionList';
 import { css } from '../utils/rnCss';
 
 export default function LeadershipSection({ leadership, loading, error }) {
   return (
     <View nativeID="leadership" style={[styles.section, css('pf-section-ice')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Community & Governance"
-          title="Leadership, Services & Experience"
-        />
+        <SectionHeader title="Leadership, Services & Experience" />
 
         {leadership.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="leadership" />
@@ -52,7 +50,11 @@ export default function LeadershipSection({ leadership, loading, error }) {
                     <Text style={styles.org}>{item.organisationName}</Text>
                   ) : null}
                   {item.description ? (
-                    <Text style={styles.description}>{item.description}</Text>
+                    <DescriptionList
+                      description={item.description}
+                      style={styles.description}
+                      containerStyle={styles.descriptionList}
+                    />
                   ) : null}
                 </View>
               </View>
@@ -150,6 +152,6 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 23,
     color: '#334155',
-    marginTop: 12,
   },
+  descriptionList: { marginTop: 12 },
 });

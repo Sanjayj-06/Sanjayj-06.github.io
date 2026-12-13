@@ -114,6 +114,32 @@ function formatDateRange(start, end) {
   return s || e || '';
 }
 
+export function splitDescriptionPoints(raw) {
+  return String(raw || '')
+    .split(/\r?\n/)
+    .map((point) => point.trim().replace(/^[-*•]\s*/, ''))
+    .filter(Boolean);
+}
+
+function collectDescriptionPoints(record) {
+  const keys = Object.keys(record)
+    .filter((key) => /^(?:description|desc)(?:\s*\d+)?$/.test(key))
+    .sort((a, b) => {
+      const aNumber = Number(a.match(/(\d+)$/)?.[1] || 0);
+      const bNumber = Number(b.match(/(\d+)$/)?.[1] || 0);
+      if (aNumber !== bNumber) return aNumber - bNumber;
+      if (a === 'description') return 1;
+      if (b === 'description') return -1;
+      return a.localeCompare(b);
+    });
+
+  return splitDescriptionPoints(
+    keys
+      .flatMap((key) => splitDescriptionPoints(record[key]))
+      .join('\n')
+  ).join('\n');
+}
+
 async function fetchTabCsv(gid) {
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_CONFIG.spreadsheetId}/gviz/tq?tqx=out:csv&gid=${gid}&_t=${Date.now()}`;
   const res = await fetch(url, { cache: 'no-store' });
@@ -170,7 +196,7 @@ export async function fetchAllPortfolioSheets() {
     companyLogo: r['company logo'] || '',
     role: r.role || '',
     period: formatDateRange(r['start month , year'], r['end month , year']),
-    description: r.description || '',
+    description: collectDescriptionPoints(r),
   }));
 
   const leadership = mapCsvToObjects(leadCsv).map((r, i) => ({
@@ -179,13 +205,13 @@ export async function fetchAllPortfolioSheets() {
     logo: r.logo || '',
     role: r.role || '',
     period: formatDateRange(r['start month , year'], r['end month , year']),
-    description: r.description || '',
+    description: collectDescriptionPoints(r),
   }));
 
   const research = mapCsvToObjects(resCsv).map((r, i) => ({
     id: r.sno || `res-${i}`,
     title: r['research title'] || '',
-    description: r.description || '',
+    description: collectDescriptionPoints(r),
     images: splitMediaUrls(r.images),
   }));
 
@@ -200,7 +226,7 @@ export async function fetchAllPortfolioSheets() {
   const projects = mapCsvToObjects(projCsv).map((r, i) => ({
     id: r.sno || `proj-${i}`,
     name: r['project name'] || '',
-    description: r.description || '',
+    description: collectDescriptionPoints(r),
     repoLink: r['repo link'] || '',
     images: splitMediaUrls(r.images),
   }));
@@ -208,7 +234,7 @@ export async function fetchAllPortfolioSheets() {
   const talks = mapCsvToObjects(talkCsv).map((r, i) => ({
     id: r.sno || `talk-${i}`,
     title: r.title || '',
-    description: r.description || '',
+    description: collectDescriptionPoints(r),
     monthYear: r['month , year'] || '',
     videoLink: r['video link'] || '',
   }));

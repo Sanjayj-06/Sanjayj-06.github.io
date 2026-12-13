@@ -33,7 +33,7 @@ export default function ContactSection({ home }) {
   return (
     <View nativeID="contact" style={[styles.section, css('pf-section-ice')]}>
       <View style={styles.container}>
-        <SectionHeader eyebrow="Get In Touch" title="Contact" />
+        <SectionHeader title="Contact" />
 
         <View style={css('pf-contact-grid')}>
           {/* Left Royal Blue Direct Info Panel */}

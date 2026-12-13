@@ -1,15 +1,16 @@
 import React from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowUpRight, FolderGit2, Layers } from 'lucide-react';
+import { ArrowUpRight, FolderGit2 } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
+import DescriptionList from './DescriptionList';
 import { css } from '../utils/rnCss';
 
 export default function ProjectsSection({ projects, loading, error }) {
   return (
     <View nativeID="projects" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader eyebrow="Engineering Builds" title="Projects" />
+        <SectionHeader title="Projects" />
 
         {projects.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Project" />
@@ -31,15 +32,14 @@ export default function ProjectsSection({ projects, loading, error }) {
                 )}
 
                 <View style={styles.body}>
-                  <View style={styles.titleRow}>
-                    <View style={styles.iconBox}>
-                      <Layers size={18} color="#FFFFFF" />
-                    </View>
-                    {project.name ? <Text style={styles.title}>{project.name}</Text> : null}
-                  </View>
+                  {project.name ? <Text style={styles.title}>{project.name}</Text> : null}
 
                   {project.description ? (
-                    <Text style={styles.description}>{project.description}</Text>
+                    <DescriptionList
+                      description={project.description}
+                      style={styles.description}
+                      containerStyle={styles.descriptionList}
+                    />
                   ) : null}
 
                   {project.repoLink ? (
@@ -99,20 +99,6 @@ const styles = StyleSheet.create({
     padding: 24,
     flex: 1,
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
-  },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: '#1D4ED8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: {
     flex: 1,
     fontSize: 19.5,
@@ -120,13 +106,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#0B2D6B',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
+    marginBottom: 12,
   },
   description: {
     fontSize: 15,
     lineHeight: 24,
     color: '#334155',
-    marginBottom: 20,
   },
+  descriptionList: { marginTop: 0, marginBottom: 20 },
   actionsRow: {
     marginTop: 'auto',
     flexDirection: 'row',

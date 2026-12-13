@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 
 import { Calendar, ExternalLink, Play, Video, X } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
+import DescriptionList from './DescriptionList';
 import { resolveVideoPlayer } from '../services/googleSheetService';
 import { css } from '../utils/rnCss';
 
@@ -16,7 +17,7 @@ export default function TalksSection({ talks, loading, error }) {
   return (
     <View nativeID="talks" style={[styles.section, css('pf-section-ice')]}>
       <View style={styles.container}>
-        <SectionHeader eyebrow="Keynotes & Sessions" title="Talks" />
+        <SectionHeader title="Talks" />
 
         {talks.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Talks" />
@@ -61,7 +62,11 @@ export default function TalksSection({ talks, loading, error }) {
 
                     {talk.title ? <Text style={styles.title}>{talk.title}</Text> : null}
                     {talk.description ? (
-                      <Text style={styles.description}>{talk.description}</Text>
+                      <DescriptionList
+                        description={talk.description}
+                        style={styles.description}
+                        containerStyle={styles.descriptionList}
+                      />
                     ) : null}
 
                     {talk.videoLink ? (
@@ -131,7 +136,11 @@ export default function TalksSection({ talks, loading, error }) {
             </View>
 
             {activeTalk.description ? (
-              <Text style={styles.modalDesc}>{activeTalk.description}</Text>
+              <DescriptionList
+                description={activeTalk.description}
+                style={styles.modalDesc}
+                containerStyle={styles.modalDescriptionList}
+              />
             ) : null}
           </View>
         </View>
@@ -218,8 +227,8 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 23,
     color: '#334155',
-    marginBottom: 20,
   },
+  descriptionList: { marginTop: 0, marginBottom: 20 },
   actionsRow: {
     marginTop: 'auto',
     flexDirection: 'row',
@@ -307,4 +316,5 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     color: '#334155',
   },
+  modalDescriptionList: { marginTop: 0 },
 });

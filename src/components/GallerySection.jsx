@@ -23,7 +23,7 @@ export default function GallerySection({ gallery, loading, error }) {
   return (
     <View nativeID="gallery" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader eyebrow="Moments & Highlights" title="Gallery" />
+        <SectionHeader title="Gallery" />
 
         {gallery.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Gallery" />

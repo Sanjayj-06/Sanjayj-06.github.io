@@ -3,13 +3,14 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { Briefcase, Calendar } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
+import DescriptionList from './DescriptionList';
 import { css } from '../utils/rnCss';
 
 export default function ExperienceSection({ experiences, loading, error }) {
   return (
     <View nativeID="experience" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader eyebrow="Career & Roles" title="Experience" />
+        <SectionHeader title="Experience" />
 
         {experiences.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="experience" />
@@ -59,7 +60,11 @@ export default function ExperienceSection({ experiences, loading, error }) {
                     </View>
 
                     {exp.description ? (
-                      <Text style={styles.description}>{exp.description}</Text>
+                      <DescriptionList
+                        description={exp.description}
+                        style={styles.description}
+                        containerStyle={styles.descriptionList}
+                      />
                     ) : null}
                   </View>
                 </View>
@@ -184,6 +189,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 24,
     color: '#334155',
-    marginTop: 14,
   },
+  descriptionList: { marginTop: 14 },
 });
