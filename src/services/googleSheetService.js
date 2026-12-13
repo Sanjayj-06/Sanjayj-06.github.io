@@ -88,17 +88,13 @@ function mapCsvToObjects(csvText) {
       ([k, v]) => k !== 'sno' && String(v || '').trim() !== ''
     );
     if (hasContent) {
+      record._rowIndex = r;
       objects.push(record);
     }
   }
 
-  // Sort by Sno ascending when numeric
-  objects.sort((a, b) => {
-    const na = Number(a.sno);
-    const nb = Number(b.sno);
-    if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
-    return 0;
-  });
+  // Reverse sheet order so the last row updated/added in the sheet appears first
+  objects.sort((a, b) => b._rowIndex - a._rowIndex);
 
   return objects;
 }

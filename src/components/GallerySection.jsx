@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
 import { css } from '../utils/rnCss';
@@ -23,7 +23,7 @@ export default function GallerySection({ gallery, loading, error }) {
   return (
     <View nativeID="gallery" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader title="Gallery" />
+        <SectionHeader eyebrow="Moments & Highlights" title="Gallery" />
 
         {gallery.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Gallery" />
@@ -33,7 +33,7 @@ export default function GallerySection({ gallery, loading, error }) {
               <Pressable
                 key={item.id}
                 onPress={() => setActiveIndex(idx)}
-                style={[styles.tile, css('pf-card')]}
+                style={[styles.tile, css('pf-card pf-gallery-tile')]}
               >
                 <Image
                   source={{ uri: item.photo }}
@@ -41,6 +41,11 @@ export default function GallerySection({ gallery, loading, error }) {
                   resizeMode="cover"
                   accessibilityLabel={`Gallery photo ${idx + 1}`}
                 />
+                <View style={[styles.hoverOverlay, css('pf-gallery-overlay')]}>
+                  <View style={styles.expandIcon}>
+                    <Maximize2 size={15} color="#FFFFFF" />
+                  </View>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -59,7 +64,7 @@ export default function GallerySection({ gallery, loading, error }) {
                 style={styles.closeBtn}
                 accessibilityLabel="Close photo"
               >
-                <X size={18} color="#0F295C" />
+                <X size={18} color="#0B2D6B" />
               </Pressable>
             </View>
 
@@ -73,11 +78,11 @@ export default function GallerySection({ gallery, loading, error }) {
 
             {gallery.length > 1 ? (
               <View style={styles.controlsRow}>
-                <Pressable onPress={handlePrev} style={[styles.navBtn, css('pf-pill')]}>
+                <Pressable onPress={handlePrev} style={[styles.navBtn, css('pf-action-pill')]}>
                   <ChevronLeft size={16} color="#1D4ED8" />
-                  <Text style={styles.navBtnText}>Prev</Text>
+                  <Text style={styles.navBtnText}>Previous</Text>
                 </Pressable>
-                <Pressable onPress={handleNext} style={[styles.navBtn, css('pf-pill')]}>
+                <Pressable onPress={handleNext} style={[styles.navBtn, css('pf-action-pill')]}>
                   <Text style={styles.navBtnText}>Next</Text>
                   <ChevronRight size={16} color="#1D4ED8" />
                 </Pressable>
@@ -93,23 +98,37 @@ export default function GallerySection({ gallery, loading, error }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 64,
+    paddingVertical: 76,
   },
   container: {
-    maxWidth: 1120,
+    maxWidth: 1180,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
   tile: {
-    borderRadius: 12,
-    overflow: 'hidden',
-    height: 230,
-    backgroundColor: '#F8FBFF',
+    borderRadius: 18,
+    height: 240,
+    backgroundColor: '#EFF6FF',
+    position: 'relative',
   },
   image: {
     width: '100%',
     height: '100%',
+  },
+  hoverOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    padding: 14,
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+  },
+  expandIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 999,
+    backgroundColor: 'rgba(29, 78, 216, 0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalBackdrop: {
     alignItems: 'center',
@@ -117,28 +136,28 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   lightboxCard: {
-    maxWidth: 780,
+    maxWidth: 800,
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
+    borderRadius: 24,
+    padding: 22,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#BFDBFE',
   },
   lightboxHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   counterText: {
     fontSize: 13.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontWeight: '700',
+    color: '#1D4ED8',
   },
   closeBtn: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: 999,
     backgroundColor: '#EFF6FF',
     alignItems: 'center',
@@ -146,8 +165,10 @@ const styles = StyleSheet.create({
   },
   lightboxImageWrap: {
     width: '100%',
-    backgroundColor: '#F8FBFF',
-    borderRadius: 10,
+    backgroundColor: '#F4F8FF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
     overflow: 'hidden',
   },
   lightboxImage: {
@@ -157,22 +178,22 @@ const styles = StyleSheet.create({
   controlsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: 16,
   },
   navBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FFFFFF',
+    gap: 6,
+    backgroundColor: '#EFF6FF',
     borderWidth: 1,
     borderColor: '#BFDBFE',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 15,
+    borderRadius: 10,
   },
   navBtnText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#1D4ED8',
   },
 });

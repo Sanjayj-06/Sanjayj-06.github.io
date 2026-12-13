@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ExternalLink, Play, X } from 'lucide-react';
+import { Calendar, ExternalLink, Play, Video, X } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
 import { resolveVideoPlayer } from '../services/googleSheetService';
@@ -14,9 +14,9 @@ export default function TalksSection({ talks, loading, error }) {
   const resolvedPlayer = activeTalk ? resolveVideoPlayer(activeTalk.videoLink) : null;
 
   return (
-    <View nativeID="talks" style={[styles.section, css('pf-section-tint')]}>
+    <View nativeID="talks" style={[styles.section, css('pf-section-ice')]}>
       <View style={styles.container}>
-        <SectionHeader title="Talks" />
+        <SectionHeader eyebrow="Keynotes & Sessions" title="Talks" />
 
         {talks.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Talks" />
@@ -26,11 +26,11 @@ export default function TalksSection({ talks, loading, error }) {
               const player = resolveVideoPlayer(talk.videoLink);
               return (
                 <View key={talk.id} style={[styles.card, css('pf-card')]}>
-                  {player.type === 'video' ? (
-                    <Pressable
-                      onPress={() => setActiveTalk(talk)}
-                      style={styles.videoPreviewWrap}
-                    >
+                  <Pressable
+                    onPress={() => talk.videoLink && setActiveTalk(talk)}
+                    style={[styles.thumbWrap, css('pf-talk-thumb-wrap')]}
+                  >
+                    {player.type === 'video' ? (
                       <video
                         src={player.src}
                         muted
@@ -38,18 +38,27 @@ export default function TalksSection({ talks, loading, error }) {
                         preload="metadata"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
-                      <View style={styles.playOverlay}>
-                        <View style={styles.playCircle}>
-                          <Play size={20} color="#FFFFFF" fill="#FFFFFF" />
-                        </View>
+                    ) : (
+                      <View style={[styles.fallbackBanner, css('pf-blue-panel')]}>
+                        <Video size={34} color="#BFDBFE" />
                       </View>
-                    </Pressable>
-                  ) : null}
+                    )}
+
+                    <View style={styles.thumbOverlay}>
+                      <View style={[styles.playButton, css('pf-talk-play')]}>
+                        <Play size={22} color="#FFFFFF" fill="#FFFFFF" />
+                      </View>
+                    </View>
+                  </Pressable>
 
                   <View style={styles.body}>
                     {talk.monthYear ? (
-                      <Text style={styles.date}>{talk.monthYear}</Text>
+                      <View style={styles.datePill}>
+                        <Calendar size={12} color="#1D4ED8" />
+                        <Text style={styles.dateText}>{talk.monthYear}</Text>
+                      </View>
                     ) : null}
+
                     {talk.title ? <Text style={styles.title}>{talk.title}</Text> : null}
                     {talk.description ? (
                       <Text style={styles.description}>{talk.description}</Text>
@@ -59,17 +68,18 @@ export default function TalksSection({ talks, loading, error }) {
                       <View style={styles.actionsRow}>
                         <Pressable
                           onPress={() => setActiveTalk(talk)}
-                          style={[styles.watchBtn, css('pf-btn-blue')]}
+                          style={[styles.watchBtn, css('pf-btn-primary')]}
                         >
                           <Play size={14} color="#FFFFFF" fill="#FFFFFF" />
-                          <Text style={styles.watchBtnText}>Watch Video</Text>
+                          <Text style={styles.watchBtnText}>Watch Talk</Text>
                         </Pressable>
 
                         <Pressable
                           onPress={() => Linking.openURL(talk.videoLink)}
-                          style={[styles.extBtn, css('pf-pill')]}
+                          style={[styles.extBtn, css('pf-action-pill')]}
+                          accessibilityLabel="Open video link"
                         >
-                          <ExternalLink size={14} color="#1D4ED8" />
+                          <ExternalLink size={15} color="#1D4ED8" />
                         </Pressable>
                       </View>
                     ) : null}
@@ -96,7 +106,7 @@ export default function TalksSection({ talks, loading, error }) {
                 style={styles.closeBtn}
                 accessibilityLabel="Close video"
               >
-                <X size={18} color="#0F295C" />
+                <X size={18} color="#0B2D6B" />
               </Pressable>
             </View>
 
@@ -133,54 +143,74 @@ export default function TalksSection({ talks, loading, error }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 64,
+    paddingVertical: 76,
   },
   container: {
-    maxWidth: 1120,
+    maxWidth: 1180,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
   card: {
-    borderRadius: 14,
+    borderRadius: 22,
     overflow: 'hidden',
   },
-  videoPreviewWrap: {
+  thumbWrap: {
     width: '100%',
-    height: 195,
-    backgroundColor: '#0F295C',
+    height: 205,
+    backgroundColor: '#0B2D6B',
     position: 'relative',
   },
-  playOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(15, 41, 92, 0.28)',
+  fallbackBanner: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playCircle: {
-    width: 48,
-    height: 48,
+  thumbOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(7, 29, 73, 0.24)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playButton: {
+    width: 54,
+    height: 54,
     borderRadius: 999,
-    backgroundColor: '#1D4ED8',
+    backgroundColor: 'rgba(37, 99, 235, 0.92)',
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.85)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 3,
   },
   body: {
-    padding: 22,
+    padding: 24,
     flex: 1,
   },
-  date: {
-    fontSize: 12.5,
-    fontWeight: '600',
+  datePill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    paddingVertical: 4,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    marginBottom: 12,
+  },
+  dateText: {
+    fontSize: 12,
+    fontWeight: '700',
     color: '#1D4ED8',
-    marginBottom: 6,
   },
   title: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: '700',
-    color: '#0F295C',
+    fontSize: 19,
+    lineHeight: 26,
+    fontWeight: '800',
+    color: '#0B2D6B',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
     marginBottom: 8,
   },
@@ -188,31 +218,31 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 23,
     color: '#334155',
-    marginBottom: 18,
+    marginBottom: 20,
   },
   actionsRow: {
     marginTop: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   watchBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 11,
   },
   watchBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   extBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 11,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#BFDBFE',
@@ -225,19 +255,19 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalCard: {
-    maxWidth: 800,
+    maxWidth: 820,
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 22,
+    borderRadius: 24,
+    padding: 24,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#BFDBFE',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: 14,
     marginBottom: 14,
   },
   modalTitleCol: {
@@ -245,18 +275,21 @@ const styles = StyleSheet.create({
   },
   modalDate: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#1D4ED8',
-    marginBottom: 3,
+    fontWeight: '700',
+    color: '#2563EB',
+    textTransform: 'uppercase',
+    letterSpacing: 0.7,
+    marginBottom: 4,
   },
   modalTitle: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#0F295C',
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#0B2D6B',
+    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
   },
   closeBtn: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: 999,
     backgroundColor: '#EFF6FF',
     alignItems: 'center',
@@ -264,14 +297,14 @@ const styles = StyleSheet.create({
   },
   playerWrap: {
     width: '100%',
-    borderRadius: 10,
+    borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#0F295C',
+    backgroundColor: '#071D49',
     marginBottom: 14,
   },
   modalDesc: {
     fontSize: 14.5,
-    lineHeight: 22,
+    lineHeight: 23,
     color: '#334155',
   },
 });

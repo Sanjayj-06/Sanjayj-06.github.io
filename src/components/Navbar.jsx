@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Menu, X } from 'lucide-react';
+import { FileText, Menu, X } from 'lucide-react';
 import { css, scrollToSection } from '../utils/rnCss';
 
 const NAV_ITEMS = [
@@ -17,8 +17,15 @@ const NAV_ITEMS = [
 
 export default function Navbar({ home, activeSection, isScrolled }) {
   const { width } = useWindowDimensions();
-  const isCompact = width < 1020;
+  const isCompact = width < 1040;
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const initials = home.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
 
   const handleNavigate = (id) => {
     setMenuOpen(false);
@@ -28,7 +35,10 @@ export default function Navbar({ home, activeSection, isScrolled }) {
   return (
     <View style={[styles.navbar, css('pf-navbar', isScrolled && 'pf-navbar-scrolled')]}>
       <View style={styles.inner}>
-        <Pressable onPress={() => handleNavigate('home')}>
+        <Pressable onPress={() => handleNavigate('home')} style={styles.brand}>
+          <View style={styles.monogram}>
+            <Text style={styles.monogramText}>{initials}</Text>
+          </View>
           <Text style={styles.brandName}>{home.name}</Text>
         </Pressable>
 
@@ -55,8 +65,9 @@ export default function Navbar({ home, activeSection, isScrolled }) {
           {!isCompact ? (
             <Pressable
               onPress={() => Linking.openURL(home.links.resume)}
-              style={[styles.resumeBtn, css('pf-btn-blue')]}
+              style={[styles.resumeBtn, css('pf-btn-primary')]}
             >
+              <FileText size={14} color="#FFFFFF" />
               <Text style={styles.resumeText}>Resume</Text>
             </Pressable>
           ) : (
@@ -65,7 +76,7 @@ export default function Navbar({ home, activeSection, isScrolled }) {
               onPress={() => setMenuOpen((prev) => !prev)}
               style={styles.menuBtn}
             >
-              {menuOpen ? <X size={20} color="#0F295C" /> : <Menu size={20} color="#0F295C" />}
+              {menuOpen ? <X size={20} color="#0B2D6B" /> : <Menu size={20} color="#0B2D6B" />}
             </Pressable>
           )}
         </View>
@@ -92,8 +103,9 @@ export default function Navbar({ home, activeSection, isScrolled }) {
               setMenuOpen(false);
               Linking.openURL(home.links.resume);
             }}
-            style={[styles.mobileResumeBtn, css('pf-btn-blue')]}
+            style={[styles.mobileResumeBtn, css('pf-btn-primary')]}
           >
+            <FileText size={15} color="#FFFFFF" />
             <Text style={styles.resumeText}>Resume</Text>
           </Pressable>
         </View>
@@ -107,21 +119,39 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inner: {
-    maxWidth: 1120,
+    maxWidth: 1180,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
-    height: 60,
+    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  monogram: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#1D4ED8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  monogramText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
   brandName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F295C',
+    color: '#0B2D6B',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-    letterSpacing: -0.2,
   },
   linksRow: {
     flexDirection: 'row',
@@ -129,71 +159,78 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   navItem: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
   },
   navText: {
     fontSize: 13.5,
-    fontWeight: '500',
-    color: '#475569',
+    fontWeight: '600',
+    color: '#334155',
   },
   navTextActive: {
     color: '#1D4ED8',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   rightCol: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   resumeBtn: {
-    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingVertical: 9,
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: 999,
   },
   resumeText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   menuBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#EFF6FF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#BFDBFE',
     alignItems: 'center',
     justifyContent: 'center',
   },
   mobileDrawer: {
     paddingHorizontal: 24,
-    paddingBottom: 16,
+    paddingBottom: 18,
     paddingTop: 8,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#DBEAFE',
     gap: 4,
   },
   mobileLink: {
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   mobileLinkActive: {
     backgroundColor: '#EFF6FF',
   },
   mobileLinkText: {
     fontSize: 14.5,
-    fontWeight: '500',
+    fontWeight: '600',
     color: '#334155',
   },
   mobileLinkTextActive: {
     color: '#1D4ED8',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   mobileResumeBtn: {
     marginTop: 8,
-    paddingVertical: 11,
-    borderRadius: 8,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 11,
+    borderRadius: 10,
   },
 });

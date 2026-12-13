@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ExternalLink } from 'lucide-react';
+import { ArrowUpRight, FolderGit2, Layers } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
 import { css } from '../utils/rnCss';
@@ -9,7 +9,7 @@ export default function ProjectsSection({ projects, loading, error }) {
   return (
     <View nativeID="projects" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader title="Projects" />
+        <SectionHeader eyebrow="Engineering Builds" title="Projects" />
 
         {projects.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="Project" />
@@ -23,13 +23,21 @@ export default function ProjectsSection({ projects, loading, error }) {
                       source={{ uri: project.images[0] }}
                       style={styles.image}
                       resizeMode="cover"
-                      accessibilityLabel={project.name || 'Project image'}
+                      accessibilityLabel={project.name || 'Project preview'}
                     />
                   </View>
-                ) : null}
+                ) : (
+                  <View style={styles.topAccent} />
+                )}
 
                 <View style={styles.body}>
-                  {project.name ? <Text style={styles.title}>{project.name}</Text> : null}
+                  <View style={styles.titleRow}>
+                    <View style={styles.iconBox}>
+                      <Layers size={18} color="#FFFFFF" />
+                    </View>
+                    {project.name ? <Text style={styles.title}>{project.name}</Text> : null}
+                  </View>
+
                   {project.description ? (
                     <Text style={styles.description}>{project.description}</Text>
                   ) : null}
@@ -38,10 +46,11 @@ export default function ProjectsSection({ projects, loading, error }) {
                     <View style={styles.actionsRow}>
                       <Pressable
                         onPress={() => Linking.openURL(project.repoLink)}
-                        style={[styles.repoBtn, css('pf-pill')]}
+                        style={[styles.repoBtn, css('pf-btn-primary')]}
                       >
-                        <Text style={styles.repoBtnText}>Repository</Text>
-                        <ExternalLink size={14} color="#1D4ED8" />
+                        <FolderGit2 size={15} color="#FFFFFF" />
+                        <Text style={styles.repoBtnText}>View Repository</Text>
+                        <ArrowUpRight size={14} color="#FFFFFF" />
                       </Pressable>
                     </View>
                   ) : null}
@@ -58,45 +67,65 @@ export default function ProjectsSection({ projects, loading, error }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 64,
+    paddingVertical: 76,
   },
   container: {
-    maxWidth: 1120,
+    maxWidth: 1180,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
   card: {
-    borderRadius: 14,
+    borderRadius: 22,
     overflow: 'hidden',
+  },
+  topAccent: {
+    height: 4,
+    width: '100%',
+    backgroundColor: '#2563EB',
   },
   imageWrap: {
     width: '100%',
-    height: 200,
-    backgroundColor: '#F8FBFF',
+    height: 210,
+    backgroundColor: '#EFF6FF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#DBEAFE',
   },
   image: {
     width: '100%',
     height: '100%',
   },
   body: {
-    padding: 22,
+    padding: 24,
     flex: 1,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  iconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: '#1D4ED8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0F295C',
+    flex: 1,
+    fontSize: 19.5,
+    lineHeight: 26,
+    fontWeight: '800',
+    color: '#0B2D6B',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-    marginBottom: 8,
   },
   description: {
-    fontSize: 14.5,
-    lineHeight: 23,
+    fontSize: 15,
+    lineHeight: 24,
     color: '#334155',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   actionsRow: {
     marginTop: 'auto',
@@ -105,17 +134,14 @@ const styles = StyleSheet.create({
   repoBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 8,
+    gap: 7,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 11,
   },
   repoBtnText: {
     fontSize: 13.5,
-    fontWeight: '600',
-    color: '#1D4ED8',
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 });

@@ -5,7 +5,7 @@ export default function EmptySheetState({ loading, error, tabName }) {
   if (loading) {
     return (
       <View style={styles.box}>
-        <Text style={styles.text}>Loading {tabName}...</Text>
+        <Text style={styles.text}>Syncing {tabName} from Google Sheets...</Text>
       </View>
     );
   }
@@ -20,7 +20,7 @@ export default function EmptySheetState({ loading, error, tabName }) {
 
   return (
     <View style={styles.box}>
-      <Text style={styles.text}>No entries added in the &ldquo;{tabName}&rdquo; sheet yet.</Text>
+      <Text style={styles.text}>No entries added in the &ldquo;{tabName}&rdquo; tab yet.</Text>
     </View>
   );
 }
@@ -29,13 +29,14 @@ const styles = StyleSheet.create({
   box: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
-    paddingVertical: 20,
-    paddingHorizontal: 22,
+    borderColor: '#DBEAFE',
+    borderRadius: 16,
+    paddingVertical: 22,
+    paddingHorizontal: 24,
   },
   text: {
     fontSize: 14.5,
+    fontWeight: '500',
     color: '#64748B',
   },
 });
