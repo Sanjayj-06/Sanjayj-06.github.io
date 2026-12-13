@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import EmptySheetState from './EmptySheetState';
@@ -8,6 +8,8 @@ import { css } from '../utils/rnCss';
 
 export default function TestimonialsSection({ testimonials, loading, error }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const { width } = useWindowDimensions();
+  const arrowOffset = width < 680 ? -16 : -56;
   const activeTestimonial = testimonials[activeIndex];
 
   useEffect(() => {
@@ -83,13 +85,28 @@ export default function TestimonialsSection({ testimonials, loading, error }) {
             </View>
 
             {testimonials.length > 1 ? (
-              <View style={styles.controls}>
+              <>
                 <Pressable
                   onPress={showPrevious}
-                  style={[styles.arrowButton, css('pf-action-pill')]}
+                  style={[
+                    styles.arrowButton,
+                    { left: arrowOffset },
+                    css('pf-action-pill'),
+                  ]}
                   accessibilityLabel="Previous testimonial"
                 >
                   <ChevronLeft size={18} color="#1D4ED8" />
+                </Pressable>
+                <Pressable
+                  onPress={showNext}
+                  style={[
+                    styles.arrowButton,
+                    { right: arrowOffset },
+                    css('pf-action-pill'),
+                  ]}
+                  accessibilityLabel="Next testimonial"
+                >
+                  <ChevronRight size={18} color="#1D4ED8" />
                 </Pressable>
 
                 <View style={styles.dots}>
@@ -106,15 +123,7 @@ export default function TestimonialsSection({ testimonials, loading, error }) {
                     />
                   ))}
                 </View>
-
-                <Pressable
-                  onPress={showNext}
-                  style={[styles.arrowButton, css('pf-action-pill')]}
-                  accessibilityLabel="Next testimonial"
-                >
-                  <ChevronRight size={18} color="#1D4ED8" />
-                </Pressable>
-              </View>
+              </>
             ) : null}
           </View>
         )}
@@ -136,6 +145,7 @@ const styles = StyleSheet.create({
   },
   carousel: {
     width: '100%',
+    position: 'relative',
   },
   card: {
     borderRadius: 20,
@@ -193,24 +203,26 @@ const styles = StyleSheet.create({
     textAlign: 'justify',
     color: '#334155',
   },
-  controls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 18,
-  },
-  arrowButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   dots: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
+    marginTop: 18,
+  },
+  arrowButton: {
+    position: 'absolute',
+    top: '50%',
+    width: 40,
+    height: 40,
+    marginTop: -20,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
   },
   dot: {
     width: 8,
