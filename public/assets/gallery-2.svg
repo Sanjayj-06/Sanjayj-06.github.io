@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
-  <defs><linearGradient id="g2" x1="0" y1="0" x2="600" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient></defs>
-  <rect width="600" height="420" fill="url(#g2)"/>
-  <circle cx="180" cy="220" r="46" fill="#FFFFFF" fill-opacity="0.9"/>
-  <circle cx="300" cy="200" r="52" fill="#DBEAFE"/>
-  <circle cx="420" cy="220" r="46" fill="#FFFFFF" fill-opacity="0.9"/>
-  <rect x="110" y="295" width="380" height="58" rx="16" fill="#FFFFFF" fill-opacity="0.14"/>
-  <text x="70" y="84" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">National Hackathon Organizing Team</text>
-</svg>

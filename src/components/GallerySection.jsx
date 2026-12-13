@@ -1,144 +1,88 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import SectionHeader from './SectionHeader';
+import EmptySheetState from './EmptySheetState';
 import { css } from '../utils/rnCss';
 
-export default function GallerySection({ gallery }) {
+export default function GallerySection({ gallery, loading, error }) {
+  const [activeIndex, setActiveIndex] = useState(null);
   const { width } = useWindowDimensions();
-  const lightboxHeight = width < 640 ? 240 : 380;
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(gallery.map((g) => g.category)));
-    return ['All', ...unique];
-  }, [gallery]);
+  const lightboxHeight = width < 640 ? 250 : 430;
 
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [lightboxIndex, setLightboxIndex] = useState(null);
-
-  const filtered = useMemo(() => {
-    if (selectedCategory === 'All') return gallery;
-    return gallery.filter((g) => g.category === selectedCategory);
-  }, [gallery, selectedCategory]);
-
-  const activeItem = lightboxIndex !== null ? filtered[lightboxIndex] : null;
+  const activePhoto = activeIndex !== null ? gallery[activeIndex] : null;
 
   const handlePrev = () => {
-    setLightboxIndex((prev) => (prev === 0 ? filtered.length - 1 : prev - 1));
+    setActiveIndex((prev) => (prev === 0 ? gallery.length - 1 : prev - 1));
   };
 
   const handleNext = () => {
-    setLightboxIndex((prev) => (prev === filtered.length - 1 ? 0 : prev + 1));
+    setActiveIndex((prev) => (prev === gallery.length - 1 ? 0 : prev + 1));
   };
 
   return (
-    <View nativeID="gallery" style={[styles.section, css('pf-section-ice')]}>
+    <View nativeID="gallery" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Moments & Highlights"
-          title="Gallery"
-          subtitle="Snapshots from conferences, hackathons, workshops, research showcases, and lab sessions."
-        />
+        <SectionHeader title="Gallery" />
 
-        {/* Filter Chips */}
-        <View style={styles.filterRow}>
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
+        {gallery.length === 0 ? (
+          <EmptySheetState loading={loading} error={error} tabName="Gallery" />
+        ) : (
+          <View style={css('pf-grid-3')}>
+            {gallery.map((item, idx) => (
               <Pressable
-                key={cat}
-                onPress={() => {
-                  setSelectedCategory(cat);
-                  setLightboxIndex(null);
-                }}
-                style={[styles.filterPill, active && styles.filterPillActive]}
+                key={item.id}
+                onPress={() => setActiveIndex(idx)}
+                style={[styles.tile, css('pf-card')]}
               >
-                <Text style={[styles.filterText, active && styles.filterTextActive]}>{cat}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <View style={css('pf-grid-3')}>
-          {filtered.map((item, idx) => (
-            <Pressable
-              key={item.id}
-              onPress={() => setLightboxIndex(idx)}
-              style={[styles.tile, css('pf-card pf-gallery-tile')]}
-            >
-              <View style={styles.imageBox}>
                 <Image
-                  source={{ uri: item.image }}
+                  source={{ uri: item.photo }}
                   style={styles.image}
                   resizeMode="cover"
-                  accessibilityLabel={item.title}
+                  accessibilityLabel={`Gallery photo ${idx + 1}`}
                 />
-                <View style={[styles.hoverOverlay, css('pf-gallery-overlay')]}>
-                  <View style={styles.expandIcon}>
-                    <Maximize2 size={16} color="#FFFFFF" />
-                  </View>
-                  <Text style={styles.overlayCaption} numberOfLines={2}>
-                    {item.caption}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.captionBar}>
-                <View style={styles.captionHeader}>
-                  <Text style={styles.itemCategory}>{item.category}</Text>
-                  <Text style={styles.itemDate}>{item.date}</Text>
-                </View>
-                <Text style={styles.itemTitle}>{item.title}</Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </View>
 
-      {/* Lightbox Modal */}
-      {activeItem ? (
+      {activePhoto ? (
         <View style={[styles.modalBackdrop, css('pf-modal-backdrop')]}>
           <View style={styles.lightboxCard}>
             <View style={styles.lightboxHeader}>
-              <View style={styles.lightboxMeta}>
-                <Text style={styles.lightboxBadge}>
-                  {activeItem.category} • {activeItem.date}
-                </Text>
-                <Text style={styles.lightboxTitle}>{activeItem.title}</Text>
-              </View>
+              <Text style={styles.counterText}>
+                {activeIndex + 1} / {gallery.length}
+              </Text>
               <Pressable
-                onPress={() => setLightboxIndex(null)}
+                onPress={() => setActiveIndex(null)}
                 style={styles.closeBtn}
-                accessibilityLabel="Close gallery lightbox"
+                accessibilityLabel="Close photo"
               >
-                <X size={20} color="#0B2D6B" />
+                <X size={18} color="#0F295C" />
               </Pressable>
             </View>
 
             <View style={[styles.lightboxImageWrap, { height: lightboxHeight }]}>
               <Image
-                source={{ uri: activeItem.image }}
+                source={{ uri: activePhoto.photo }}
                 style={styles.lightboxImage}
                 resizeMode="contain"
               />
             </View>
 
-            <Text style={styles.lightboxCaption}>{activeItem.caption}</Text>
-
-            <View style={styles.lightboxControls}>
-              <Pressable onPress={handlePrev} style={styles.navBtn}>
-                <ChevronLeft size={18} color="#1D4ED8" />
-                <Text style={styles.navBtnText}>Previous</Text>
-              </Pressable>
-
-              <Text style={styles.counterText}>
-                {lightboxIndex + 1} / {filtered.length}
-              </Text>
-
-              <Pressable onPress={handleNext} style={styles.navBtn}>
-                <Text style={styles.navBtnText}>Next</Text>
-                <ChevronRight size={18} color="#1D4ED8" />
-              </Pressable>
-            </View>
+            {gallery.length > 1 ? (
+              <View style={styles.controlsRow}>
+                <Pressable onPress={handlePrev} style={[styles.navBtn, css('pf-pill')]}>
+                  <ChevronLeft size={16} color="#1D4ED8" />
+                  <Text style={styles.navBtnText}>Prev</Text>
+                </Pressable>
+                <Pressable onPress={handleNext} style={[styles.navBtn, css('pf-pill')]}>
+                  <Text style={styles.navBtnText}>Next</Text>
+                  <ChevronRight size={16} color="#1D4ED8" />
+                </Pressable>
+              </View>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -149,100 +93,23 @@ export default function GallerySection({ gallery }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 76,
+    paddingVertical: 64,
   },
   container: {
-    maxWidth: 1180,
+    maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
-  filterRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 28,
-  },
-  filterPill: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-  },
-  filterPillActive: {
-    backgroundColor: '#1D4ED8',
-    borderColor: '#1D4ED8',
-  },
-  filterText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#1E3A8A',
-  },
-  filterTextActive: {
-    color: '#FFFFFF',
-  },
   tile: {
-    borderRadius: 20,
+    borderRadius: 12,
     overflow: 'hidden',
-  },
-  imageBox: {
-    width: '100%',
-    height: 215,
-    backgroundColor: '#DBEAFE',
-    position: 'relative',
+    height: 230,
+    backgroundColor: '#F8FBFF',
   },
   image: {
     width: '100%',
     height: '100%',
-  },
-  hoverOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    padding: 16,
-    justifyContent: 'space-between',
-  },
-  expandIcon: {
-    alignSelf: 'flex-end',
-    width: 34,
-    height: 34,
-    borderRadius: 999,
-    backgroundColor: 'rgba(29, 78, 216, 0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  overlayCaption: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '600',
-  },
-  captionBar: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
-  },
-  captionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  itemCategory: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2563EB',
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-  },
-  itemDate: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
-  },
-  itemTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0B2D6B',
   },
   modalBackdrop: {
     alignItems: 'center',
@@ -253,38 +120,25 @@ const styles = StyleSheet.create({
     maxWidth: 780,
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 22,
+    borderRadius: 16,
+    padding: 18,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: '#DBEAFE',
   },
   lightboxHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: 14,
-    marginBottom: 14,
+    alignItems: 'center',
+    marginBottom: 12,
   },
-  lightboxMeta: {
-    flex: 1,
-  },
-  lightboxBadge: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#2563EB',
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    marginBottom: 4,
-  },
-  lightboxTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#0B2D6B',
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
+  counterText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#64748B',
   },
   closeBtn: {
-    width: 38,
-    height: 38,
+    width: 34,
+    height: 34,
     borderRadius: 999,
     backgroundColor: '#EFF6FF',
     alignItems: 'center',
@@ -292,48 +146,33 @@ const styles = StyleSheet.create({
   },
   lightboxImageWrap: {
     width: '100%',
-    height: 380,
-    borderRadius: 16,
+    backgroundColor: '#F8FBFF',
+    borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#F4F8FF',
-    borderWidth: 1,
-    borderColor: '#DBEAFE',
-    marginBottom: 14,
   },
   lightboxImage: {
     width: '100%',
     height: '100%',
   },
-  lightboxCaption: {
-    fontSize: 14.5,
-    lineHeight: 22,
-    color: '#334155',
-    marginBottom: 18,
-  },
-  lightboxControls: {
+  controlsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 14,
   },
   navBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#EFF6FF',
+    gap: 4,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#BFDBFE',
-    paddingVertical: 9,
+    paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   navBtnText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#1D4ED8',
-  },
-  counterText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: '#64748B',
   },
 });

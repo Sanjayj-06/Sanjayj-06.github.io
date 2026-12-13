@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { portfolioData } from './data/portfolioData';
+import { homeConfig } from './data/homeConfig';
+import { fetchAllPortfolioSheets } from './services/googleSheetService';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ExperienceSection from './components/ExperienceSection';
 import LeadershipSection from './components/LeadershipSection';
 import ResearchSection from './components/ResearchSection';
+import EducationSection from './components/EducationSection';
 import ProjectsSection from './components/ProjectsSection';
 import TalksSection from './components/TalksSection';
 import GallerySection from './components/GallerySection';
@@ -16,23 +18,63 @@ const SECTION_IDS = [
   'experience',
   'leadership',
   'research',
+  'education',
   'projects',
   'talks',
   'gallery',
   'contact',
 ];
 
+const INITIAL_SHEETS = {
+  experiences: [],
+  leadership: [],
+  research: [],
+  education: [],
+  projects: [],
+  talks: [],
+  gallery: [],
+};
+
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
+  const [sheetData, setSheetData] = useState(INITIAL_SHEETS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    fetchAllPortfolioSheets()
+      .then((data) => {
+        if (mounted) {
+          setSheetData(data);
+          setError(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setError(true);
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 16);
+      setIsScrolled(window.scrollY > 12);
 
-      const offset = 160;
+      const offset = 150;
       let current = 'home';
       for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
@@ -54,22 +96,48 @@ export default function App() {
   return (
     <View style={styles.root}>
       <Navbar
-        profile={portfolioData.profile}
+        home={homeConfig}
         activeSection={activeSection}
         isScrolled={isScrolled}
       />
 
-      <HeroSection profile={portfolioData.profile} />
-      <ExperienceSection experiences={portfolioData.experiences} />
-      <LeadershipSection leadership={portfolioData.leadership} />
-      <ResearchSection research={portfolioData.research} />
-      <ProjectsSection projects={portfolioData.projects} />
-      <TalksSection talks={portfolioData.talks} />
-      <GallerySection gallery={portfolioData.gallery} />
-      <ContactSection
-        profile={portfolioData.profile}
-        contact={portfolioData.contact}
+      <HeroSection home={homeConfig} />
+      <ExperienceSection
+        experiences={sheetData.experiences}
+        loading={loading}
+        error={error}
       />
+      <LeadershipSection
+        leadership={sheetData.leadership}
+        loading={loading}
+        error={error}
+      />
+      <ResearchSection
+        research={sheetData.research}
+        loading={loading}
+        error={error}
+      />
+      <EducationSection
+        education={sheetData.education}
+        loading={loading}
+        error={error}
+      />
+      <ProjectsSection
+        projects={sheetData.projects}
+        loading={loading}
+        error={error}
+      />
+      <TalksSection
+        talks={sheetData.talks}
+        loading={loading}
+        error={error}
+      />
+      <GallerySection
+        gallery={sheetData.gallery}
+        loading={loading}
+        error={error}
+      />
+      <ContactSection home={homeConfig} />
     </View>
   );
 }

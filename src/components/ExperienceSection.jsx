@@ -1,78 +1,50 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import SectionHeader from './SectionHeader';
+import EmptySheetState from './EmptySheetState';
 import { css } from '../utils/rnCss';
 
-export default function ExperienceSection({ experiences }) {
+export default function ExperienceSection({ experiences, loading, error }) {
   return (
     <View nativeID="experience" style={[styles.section, css('pf-section-white')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Career & Roles"
-          title="Experience"
-          subtitle="Engineering, applied research, and industry internships building resilient software systems and user-focused products."
-        />
+        <SectionHeader title="Experience" />
 
-        <View style={styles.timeline}>
-          {experiences.map((exp, idx) => {
-            const isLast = idx === experiences.length - 1;
-            return (
-              <View key={exp.id} style={styles.timelineRow}>
-                {/* Left Timeline Spine */}
-                <View style={styles.spineCol}>
-                  <View style={styles.nodeCircle}>
-                    <Briefcase size={15} color="#FFFFFF" />
-                  </View>
-                  {!isLast ? <View style={[styles.line, css('pf-timeline-line')]} /> : null}
-                </View>
+        {experiences.length === 0 ? (
+          <EmptySheetState loading={loading} error={error} tabName="experience" />
+        ) : (
+          <View style={styles.list}>
+            {experiences.map((exp) => (
+              <View key={exp.id} style={[styles.card, css('pf-card')]}>
+                <View style={styles.headerRow}>
+                  <View style={styles.leftGroup}>
+                    {exp.companyLogo ? (
+                      <Image
+                        source={{ uri: exp.companyLogo }}
+                        style={styles.logo}
+                        resizeMode="contain"
+                        accessibilityLabel={exp.companyName}
+                      />
+                    ) : null}
 
-                {/* Experience Card */}
-                <View style={[styles.card, css('pf-card')]}>
-                  <View style={styles.cardHeader}>
                     <View style={styles.titleBlock}>
-                      <View style={styles.typeBadge}>
-                        <Text style={styles.typeText}>{exp.type}</Text>
-                      </View>
-                      <Text style={styles.role}>{exp.role}</Text>
-                      <Text style={styles.org}>{exp.organization}</Text>
-                    </View>
-
-                    <View style={styles.metaBlock}>
-                      <View style={styles.metaItem}>
-                        <Calendar size={14} color="#2563EB" />
-                        <Text style={styles.metaText}>{exp.duration}</Text>
-                      </View>
-                      <View style={styles.metaItem}>
-                        <MapPin size={14} color="#64748B" />
-                        <Text style={styles.metaTextMuted}>{exp.location}</Text>
-                      </View>
+                      {exp.role ? <Text style={styles.role}>{exp.role}</Text> : null}
+                      {exp.companyName ? (
+                        <Text style={styles.company}>{exp.companyName}</Text>
+                      ) : null}
                     </View>
                   </View>
 
-                  <Text style={styles.summary}>{exp.summary}</Text>
-
-                  <View style={styles.bulletsList}>
-                    {exp.bullets.map((bullet, bIdx) => (
-                      <View key={bIdx} style={styles.bulletRow}>
-                        <View style={styles.bulletDot} />
-                        <Text style={styles.bulletText}>{bullet}</Text>
-                      </View>
-                    ))}
-                  </View>
-
-                  <View style={styles.skillsRow}>
-                    {exp.skills.map((skill) => (
-                      <View key={skill} style={styles.skillChip}>
-                        <Text style={styles.skillText}>{skill}</Text>
-                      </View>
-                    ))}
-                  </View>
+                  {exp.period ? <Text style={styles.period}>{exp.period}</Text> : null}
                 </View>
+
+                {exp.description ? (
+                  <Text style={styles.description}>{exp.description}</Text>
+                ) : null}
               </View>
-            );
-          })}
-        </View>
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );
@@ -81,155 +53,69 @@ export default function ExperienceSection({ experiences }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 76,
+    paddingVertical: 64,
   },
   container: {
-    maxWidth: 1180,
+    maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
-  timeline: {
-    gap: 24,
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: 20,
-  },
-  spineCol: {
-    alignItems: 'center',
-    width: 38,
-    paddingTop: 6,
-  },
-  nodeCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
-    backgroundColor: '#1D4ED8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: '#DBEAFE',
-  },
-  line: {
-    flex: 1,
-    width: 3,
-    borderRadius: 999,
-    marginTop: 8,
-    minHeight: 36,
+  list: {
+    gap: 16,
   },
   card: {
-    flex: 1,
-    borderRadius: 20,
-    padding: 26,
-    borderLeftWidth: 4,
+    borderRadius: 14,
+    padding: 22,
+    borderLeftWidth: 3,
     borderLeftColor: '#1D4ED8',
   },
-  cardHeader: {
+  headerRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 12,
+  },
+  leftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 14,
-    marginBottom: 14,
+    flex: 1,
+    minWidth: 220,
+  },
+  logo: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#F8FBFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   titleBlock: {
     flex: 1,
-    minWidth: 240,
-  },
-  typeBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-    marginBottom: 8,
-  },
-  typeText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#1D4ED8',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
   },
   role: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#0B2D6B',
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0F295C',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
   },
-  org: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: '#2563EB',
-    marginTop: 4,
+  company: {
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: '#1D4ED8',
+    marginTop: 2,
   },
-  metaBlock: {
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  metaText: {
+  period: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#1E3A8A',
-  },
-  metaTextMuted: {
-    fontSize: 13,
     fontWeight: '500',
     color: '#64748B',
   },
-  summary: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: '#334155',
-    marginBottom: 14,
-  },
-  bulletsList: {
-    gap: 9,
-    marginBottom: 18,
-  },
-  bulletRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  bulletDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 999,
-    backgroundColor: '#2563EB',
-    marginTop: 9,
-  },
-  bulletText: {
-    flex: 1,
+  description: {
     fontSize: 14.5,
     lineHeight: 23,
-    color: '#475569',
-  },
-  skillsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  skillChip: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#DBEAFE',
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-  },
-  skillText: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#1D4ED8',
+    color: '#334155',
+    marginTop: 12,
   },
 });

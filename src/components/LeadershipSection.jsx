@@ -1,60 +1,49 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Award, CheckCircle2, HeartHandshake, Users } from 'lucide-react';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import SectionHeader from './SectionHeader';
+import EmptySheetState from './EmptySheetState';
 import { css } from '../utils/rnCss';
 
-function getCategoryIcon(category) {
-  if (category === 'Community Service') {
-    return <HeartHandshake size={20} color="#FFFFFF" />;
-  }
-  if (category === 'Academic Service') {
-    return <Award size={20} color="#FFFFFF" />;
-  }
-  return <Users size={20} color="#FFFFFF" />;
-}
-
-export default function LeadershipSection({ leadership }) {
+export default function LeadershipSection({ leadership, loading, error }) {
   return (
-    <View nativeID="leadership" style={[styles.section, css('pf-section-ice')]}>
+    <View nativeID="leadership" style={[styles.section, css('pf-section-tint')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Community & Governance"
-          title="Leadership, Services & Experience"
-          subtitle="Building engineering communities, mentoring student builders, and serving academic & technical organizations."
-        />
+        <SectionHeader title="Leadership, Services & Experience" />
 
-        <View style={css('pf-grid-3')}>
-          {leadership.map((item) => (
-            <View key={item.id} style={[styles.card, css('pf-card')]}>
-              <View style={styles.topRow}>
-                <View style={styles.iconBadge}>{getCategoryIcon(item.category)}</View>
-                <View style={styles.categoryPill}>
-                  <Text style={styles.categoryText}>{item.category}</Text>
-                </View>
-              </View>
-
-              <Text style={styles.role}>{item.role}</Text>
-              <Text style={styles.org}>{item.organization}</Text>
-              <Text style={styles.duration}>{item.duration}</Text>
-
-              <View style={styles.impactBanner}>
-                <Text style={styles.impactText}>{item.impact}</Text>
-              </View>
-
-              <Text style={styles.desc}>{item.description}</Text>
-
-              <View style={styles.highlightsList}>
-                {item.highlights.map((h, idx) => (
-                  <View key={idx} style={styles.highlightRow}>
-                    <CheckCircle2 size={15} color="#2563EB" style={styles.checkIcon} />
-                    <Text style={styles.highlightText}>{h}</Text>
+        {leadership.length === 0 ? (
+          <EmptySheetState loading={loading} error={error} tabName="leadership" />
+        ) : (
+          <View style={css('pf-grid-2')}>
+            {leadership.map((item) => (
+              <View key={item.id} style={[styles.card, css('pf-card')]}>
+                <View style={styles.topRow}>
+                  <View style={styles.leftGroup}>
+                    {item.logo ? (
+                      <Image
+                        source={{ uri: item.logo }}
+                        style={styles.logo}
+                        resizeMode="contain"
+                        accessibilityLabel={item.organisationName}
+                      />
+                    ) : null}
+                    <View style={styles.titleBlock}>
+                      {item.role ? <Text style={styles.role}>{item.role}</Text> : null}
+                      {item.organisationName ? (
+                        <Text style={styles.org}>{item.organisationName}</Text>
+                      ) : null}
+                    </View>
                   </View>
-                ))}
+                </View>
+
+                {item.period ? <Text style={styles.period}>{item.period}</Text> : null}
+
+                {item.description ? (
+                  <Text style={styles.description}>{item.description}</Text>
+                ) : null}
               </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );
@@ -63,102 +52,62 @@ export default function LeadershipSection({ leadership }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 76,
+    paddingVertical: 64,
   },
   container: {
-    maxWidth: 1180,
+    maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
   card: {
-    borderRadius: 22,
-    padding: 24,
-    justifyContent: 'flex-start',
+    borderRadius: 14,
+    padding: 22,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 18,
+    gap: 12,
   },
-  iconBadge: {
+  leftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    flex: 1,
+  },
+  logo: {
     width: 44,
     height: 44,
-    borderRadius: 14,
-    backgroundColor: '#1D4ED8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  categoryPill: {
-    backgroundColor: '#EFF6FF',
+    borderRadius: 10,
+    backgroundColor: '#F8FBFF',
     borderWidth: 1,
-    borderColor: '#BFDBFE',
-    paddingVertical: 5,
-    paddingHorizontal: 11,
-    borderRadius: 999,
+    borderColor: '#E2E8F0',
   },
-  categoryText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#1D4ED8',
+  titleBlock: {
+    flex: 1,
   },
   role: {
-    fontSize: 19,
-    lineHeight: 26,
-    fontWeight: '800',
-    color: '#0B2D6B',
+    fontSize: 17.5,
+    fontWeight: '700',
+    color: '#0F295C',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
   },
   org: {
     fontSize: 14.5,
-    fontWeight: '700',
-    color: '#2563EB',
-    marginTop: 4,
-  },
-  duration: {
-    fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
-    marginTop: 4,
-    marginBottom: 14,
+    color: '#1D4ED8',
+    marginTop: 2,
   },
-  impactBanner: {
-    backgroundColor: '#EFF6FF',
-    borderLeftWidth: 3,
-    borderLeftColor: '#2563EB',
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    marginBottom: 14,
-  },
-  impactText: {
+  period: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E3A8A',
+    fontWeight: '500',
+    color: '#64748B',
+    marginTop: 10,
   },
-  desc: {
+  description: {
     fontSize: 14.5,
     lineHeight: 23,
-    color: '#475569',
-    marginBottom: 16,
-  },
-  highlightsList: {
-    gap: 10,
-    marginTop: 'auto',
-  },
-  highlightRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-  },
-  checkIcon: {
-    marginTop: 3,
-  },
-  highlightText: {
-    flex: 1,
-    fontSize: 13.5,
-    lineHeight: 21,
     color: '#334155',
+    marginTop: 10,
   },
 });

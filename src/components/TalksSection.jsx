@@ -1,134 +1,128 @@
 import React, { useState } from 'react';
-import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Calendar, Clock, ExternalLink, Play, Video, X } from 'lucide-react';
+import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ExternalLink, Play, X } from 'lucide-react';
 import SectionHeader from './SectionHeader';
+import EmptySheetState from './EmptySheetState';
+import { resolveVideoPlayer } from '../services/googleSheetService';
 import { css } from '../utils/rnCss';
 
-export default function TalksSection({ talks }) {
+export default function TalksSection({ talks, loading, error }) {
   const [activeTalk, setActiveTalk] = useState(null);
   const { width } = useWindowDimensions();
   const modalVideoHeight = width < 640 ? 220 : 410;
 
+  const resolvedPlayer = activeTalk ? resolveVideoPlayer(activeTalk.videoLink) : null;
+
   return (
-    <View nativeID="talks" style={[styles.section, css('pf-section-white')]}>
+    <View nativeID="talks" style={[styles.section, css('pf-section-tint')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Keynotes & Tech Sessions"
-          title="Talks & Video Sessions"
-          subtitle="Recorded conference talks, technical walkthroughs, and community keynote sessions."
-        />
+        <SectionHeader title="Talks" />
 
-        <View style={css('pf-grid-3')}>
-          {talks.map((talk) => (
-            <Pressable
-              key={talk.id}
-              onPress={() => setActiveTalk(talk)}
-              style={[styles.card, css('pf-card')]}
-            >
-              {/* Video Thumbnail + Play Button */}
-              <View style={[styles.thumbWrap, css('pf-talk-thumb-wrap')]}>
-                <Image
-                  source={{ uri: talk.thumbnail }}
-                  style={styles.thumbnail}
-                  resizeMode="cover"
-                  accessibilityLabel={talk.title}
-                />
-                <View style={styles.thumbOverlay}>
-                  <View style={[styles.playButton, css('pf-talk-play')]}>
-                    <Play size={22} color="#FFFFFF" fill="#FFFFFF" />
+        {talks.length === 0 ? (
+          <EmptySheetState loading={loading} error={error} tabName="Talks" />
+        ) : (
+          <View style={css('pf-grid-2')}>
+            {talks.map((talk) => {
+              const player = resolveVideoPlayer(talk.videoLink);
+              return (
+                <View key={talk.id} style={[styles.card, css('pf-card')]}>
+                  {player.type === 'video' ? (
+                    <Pressable
+                      onPress={() => setActiveTalk(talk)}
+                      style={styles.videoPreviewWrap}
+                    >
+                      <video
+                        src={player.src}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                      <View style={styles.playOverlay}>
+                        <View style={styles.playCircle}>
+                          <Play size={20} color="#FFFFFF" fill="#FFFFFF" />
+                        </View>
+                      </View>
+                    </Pressable>
+                  ) : null}
+
+                  <View style={styles.body}>
+                    {talk.monthYear ? (
+                      <Text style={styles.date}>{talk.monthYear}</Text>
+                    ) : null}
+                    {talk.title ? <Text style={styles.title}>{talk.title}</Text> : null}
+                    {talk.description ? (
+                      <Text style={styles.description}>{talk.description}</Text>
+                    ) : null}
+
+                    {talk.videoLink ? (
+                      <View style={styles.actionsRow}>
+                        <Pressable
+                          onPress={() => setActiveTalk(talk)}
+                          style={[styles.watchBtn, css('pf-btn-blue')]}
+                        >
+                          <Play size={14} color="#FFFFFF" fill="#FFFFFF" />
+                          <Text style={styles.watchBtnText}>Watch Video</Text>
+                        </Pressable>
+
+                        <Pressable
+                          onPress={() => Linking.openURL(talk.videoLink)}
+                          style={[styles.extBtn, css('pf-pill')]}
+                        >
+                          <ExternalLink size={14} color="#1D4ED8" />
+                        </Pressable>
+                      </View>
+                    ) : null}
                   </View>
                 </View>
-
-                <View style={styles.durationBadge}>
-                  <Clock size={12} color="#FFFFFF" />
-                  <Text style={styles.durationText}>{talk.duration}</Text>
-                </View>
-              </View>
-
-              <View style={styles.cardBody}>
-                <View style={styles.metaRow}>
-                  <View style={styles.eventPill}>
-                    <Video size={12} color="#1D4ED8" />
-                    <Text style={styles.eventText}>{talk.event}</Text>
-                  </View>
-                  <View style={styles.dateRow}>
-                    <Calendar size={12} color="#64748B" />
-                    <Text style={styles.dateText}>{talk.date}</Text>
-                  </View>
-                </View>
-
-                <Text style={styles.title}>{talk.title}</Text>
-                <Text style={styles.summary}>{talk.summary}</Text>
-
-                <View style={styles.watchPrompt}>
-                  <Text style={styles.watchPromptText}>Watch Talk</Text>
-                  <Play size={13} color="#1D4ED8" />
-                </View>
-              </View>
-            </Pressable>
-          ))}
-        </View>
+              );
+            })}
+          </View>
+        )}
       </View>
 
-      {/* Video Player Modal */}
       {activeTalk ? (
         <View style={[styles.modalBackdrop, css('pf-modal-backdrop')]}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <View style={styles.modalTitleGroup}>
-                <Text style={styles.modalEvent}>{activeTalk.event} • {activeTalk.date}</Text>
+              <View style={styles.modalTitleCol}>
+                {activeTalk.monthYear ? (
+                  <Text style={styles.modalDate}>{activeTalk.monthYear}</Text>
+                ) : null}
                 <Text style={styles.modalTitle}>{activeTalk.title}</Text>
               </View>
               <Pressable
                 onPress={() => setActiveTalk(null)}
                 style={styles.closeBtn}
-                accessibilityLabel="Close video modal"
+                accessibilityLabel="Close video"
               >
-                <X size={20} color="#0B2D6B" />
+                <X size={18} color="#0F295C" />
               </Pressable>
             </View>
 
-            <View style={[styles.videoFrameWrap, { height: modalVideoHeight }]}>
-              {activeTalk.videoEmbedUrl ? (
+            <View style={[styles.playerWrap, { height: modalVideoHeight }]}>
+              {resolvedPlayer?.type === 'iframe' ? (
                 <iframe
-                  src={activeTalk.videoEmbedUrl}
+                  src={resolvedPlayer.src}
                   title={activeTalk.title}
                   style={{ width: '100%', height: '100%', border: 'none' }}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
-              ) : (
-                <View style={styles.placeholderPlayer}>
-                  <Image
-                    source={{ uri: activeTalk.thumbnail }}
-                    style={styles.placeholderBg}
-                    resizeMode="cover"
-                  />
-                  <View style={styles.placeholderOverlay}>
-                    <View style={styles.placeholderBadge}>
-                      <Video size={26} color="#FFFFFF" />
-                    </View>
-                    <Text style={styles.placeholderHeading}>Video Embed Ready</Text>
-                    <Text style={styles.placeholderHint}>
-                      Add your YouTube/Vimeo embed URL in{' '}
-                      <Text style={styles.codeInline}>src/data/portfolioData.js</Text>{' '}
-                      (field: <Text style={styles.codeInline}>videoEmbedUrl</Text>) to play directly here.
-                    </Text>
-                    {activeTalk.externalUrl ? (
-                      <Pressable
-                        onPress={() => Linking.openURL(activeTalk.externalUrl)}
-                        style={[styles.externalBtn, css('pf-btn-primary')]}
-                      >
-                        <Text style={styles.externalBtnText}>Open Video Link</Text>
-                        <ExternalLink size={15} color="#FFFFFF" />
-                      </Pressable>
-                    ) : null}
-                  </View>
-                </View>
-              )}
+              ) : resolvedPlayer?.type === 'video' ? (
+                <video
+                  src={resolvedPlayer.src}
+                  controls
+                  autoPlay
+                  playsInline
+                  style={{ width: '100%', height: '100%', backgroundColor: '#000000' }}
+                />
+              ) : null}
             </View>
 
-            <Text style={styles.modalSummary}>{activeTalk.summary}</Text>
+            {activeTalk.description ? (
+              <Text style={styles.modalDesc}>{activeTalk.description}</Text>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -139,123 +133,91 @@ export default function TalksSection({ talks }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingVertical: 76,
+    paddingVertical: 64,
   },
   container: {
-    maxWidth: 1180,
+    maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
   card: {
-    borderRadius: 22,
+    borderRadius: 14,
     overflow: 'hidden',
   },
-  thumbWrap: {
+  videoPreviewWrap: {
     width: '100%',
     height: 195,
-    backgroundColor: '#0B2D6B',
+    backgroundColor: '#0F295C',
+    position: 'relative',
   },
-  thumbnail: {
-    width: '100%',
-    height: '100%',
-  },
-  thumbOverlay: {
+  playOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(7, 29, 73, 0.22)',
+    backgroundColor: 'rgba(15, 41, 92, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playButton: {
-    width: 54,
-    height: 54,
+  playCircle: {
+    width: 48,
+    height: 48,
     borderRadius: 999,
-    backgroundColor: 'rgba(37, 99, 235, 0.92)',
-    borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: '#1D4ED8',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 3,
   },
-  durationBadge: {
-    position: 'absolute',
-    bottom: 12,
-    right: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(7, 29, 73, 0.82)',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-  },
-  durationText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  cardBody: {
+  body: {
     padding: 22,
     flex: 1,
   },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 12,
-  },
-  eventPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-  },
-  eventText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#1D4ED8',
-  },
-  dateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  dateText: {
-    fontSize: 12,
+  date: {
+    fontSize: 12.5,
     fontWeight: '600',
-    color: '#64748B',
+    color: '#1D4ED8',
+    marginBottom: 6,
   },
   title: {
     fontSize: 18,
     lineHeight: 25,
-    fontWeight: '800',
-    color: '#0B2D6B',
+    fontWeight: '700',
+    color: '#0F295C',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-    marginBottom: 10,
+    marginBottom: 8,
   },
-  summary: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: '#475569',
-    marginBottom: 16,
+  description: {
+    fontSize: 14.5,
+    lineHeight: 23,
+    color: '#334155',
+    marginBottom: 18,
   },
-  watchPrompt: {
+  actionsRow: {
     marginTop: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
-  watchPromptText: {
+  watchBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+  },
+  watchBtnText: {
+    color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#1D4ED8',
+    fontWeight: '600',
+  },
+  extBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalBackdrop: {
     alignItems: 'center',
@@ -263,116 +225,53 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalCard: {
-    maxWidth: 820,
+    maxWidth: 800,
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 24,
+    borderRadius: 16,
+    padding: 22,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: '#DBEAFE',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: 16,
-    marginBottom: 16,
+    gap: 12,
+    marginBottom: 14,
   },
-  modalTitleGroup: {
+  modalTitleCol: {
     flex: 1,
   },
-  modalEvent: {
+  modalDate: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#2563EB',
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    marginBottom: 4,
+    fontWeight: '600',
+    color: '#1D4ED8',
+    marginBottom: 3,
   },
   modalTitle: {
-    fontSize: 21,
-    lineHeight: 28,
-    fontWeight: '800',
-    color: '#0B2D6B',
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
+    fontSize: 19,
+    fontWeight: '700',
+    color: '#0F295C',
   },
   closeBtn: {
-    width: 38,
-    height: 38,
+    width: 34,
+    height: 34,
     borderRadius: 999,
     backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  videoFrameWrap: {
+  playerWrap: {
     width: '100%',
-    height: 410,
-    borderRadius: 16,
+    borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#071D49',
-    marginBottom: 16,
-  },
-  placeholderPlayer: {
-    width: '100%',
-    height: '100%',
-    position: 'relative',
-  },
-  placeholderBg: {
-    width: '100%',
-    height: '100%',
-    opacity: 0.35,
-  },
-  placeholderOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(7, 29, 73, 0.72)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 28,
-  },
-  placeholderBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: 999,
-    backgroundColor: '#2563EB',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#0F295C',
     marginBottom: 14,
   },
-  placeholderHeading: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: 8,
-  },
-  placeholderHint: {
+  modalDesc: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: '#DBEAFE',
-    textAlign: 'center',
-    maxWidth: 460,
-    marginBottom: 20,
-  },
-  codeInline: {
-    fontFamily: 'monospace',
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-  externalBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 11,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-  },
-  externalBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  modalSummary: {
-    fontSize: 14.5,
-    lineHeight: 23,
     color: '#334155',
   },
 });

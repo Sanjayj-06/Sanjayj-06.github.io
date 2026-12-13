@@ -1,181 +1,88 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import {
-  ArrowUp,
-  CheckCircle2,
-  FileText,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-} from 'lucide-react';
+import { ArrowUp, Linkedin, Mail, Phone, Send } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import { css, scrollToSection } from '../utils/rnCss';
 
-export default function ContactSection({ profile, contact }) {
+export default function ContactSection({ home }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [status, setStatus] = useState({ type: '', text: '' });
-  const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState('');
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setStatus({
-        type: 'error',
-        text: 'Please fill in your name, email address, and message.',
-      });
+      setNotice('Please enter your name, email, and message.');
       return;
     }
 
-    if (contact.formEndpoint) {
-      try {
-        setSubmitting(true);
-        const res = await fetch(contact.formEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, subject, message }),
-        });
-        if (res.ok) {
-          setStatus({
-            type: 'success',
-            text: 'Message sent! Thank you for reaching out — I will respond shortly.',
-          });
-          setName('');
-          setEmail('');
-          setSubject('');
-          setMessage('');
-          return;
-        }
-      } catch {
-        // Fall through to mailto fallback
-      } finally {
-        setSubmitting(false);
-      }
-    }
-
-    // Clean static-site mailto fallback
-    const mailSubject = encodeURIComponent(subject.trim() || `Portfolio Inquiry from ${name.trim()}`);
-    const mailBody = encodeURIComponent(
-      `Hi ${profile.name},\n\n${message.trim()}\n\nBest regards,\n${name.trim()}\n${email.trim()}`
+    const subject = encodeURIComponent(`Message from ${name.trim()}`);
+    const body = encodeURIComponent(
+      `Hi ${home.name},\n\n${message.trim()}\n\nFrom: ${name.trim()} (${email.trim()})`
     );
-    Linking.openURL(`mailto:${profile.links.email}?subject=${mailSubject}&body=${mailBody}`);
-    setStatus({
-      type: 'success',
-      text: 'Your email client has been opened with your pre-filled message.',
-    });
+    Linking.openURL(`mailto:${home.links.email}?subject=${subject}&body=${body}`);
+    setNotice('Your email app has been opened with the message.');
   };
 
   return (
-    <View nativeID="contact" style={[styles.section, css('pf-section-white')]}>
+    <View nativeID="contact" style={[styles.section, css('pf-section-tint')]}>
       <View style={styles.container}>
-        <SectionHeader
-          eyebrow="Get In Touch"
-          title="Contact"
-          subtitle={contact.subtext}
-        />
+        <SectionHeader title="Contact" />
 
         <View style={css('pf-contact-grid')}>
-          {/* Left Royal Blue Direct Info Panel */}
+          {/* Direct Contact Info */}
           <View style={[styles.infoPanel, css('pf-blue-panel')]}>
-            <Text style={styles.panelTitle}>{contact.headline}</Text>
-            <Text style={styles.panelSub}>
-              Reach out directly through any of the channels below or send a quick note using the form.
+            <Text style={styles.panelHeading}>Get in touch</Text>
+            <Text style={styles.panelText}>
+              Feel free to reach out directly for opportunities, research, or speaking inquiries.
             </Text>
 
             <View style={styles.channelList}>
               <Pressable
-                onPress={() => Linking.openURL(`mailto:${profile.links.email}`)}
+                onPress={() => Linking.openURL(`mailto:${home.links.email}`)}
                 style={styles.channelRow}
               >
-                <View style={styles.channelIcon}>
-                  <Mail size={18} color="#FFFFFF" />
-                </View>
-                <View style={styles.channelTextGroup}>
-                  <Text style={styles.channelLabel}>Email</Text>
-                  <Text style={styles.channelValue}>{profile.links.email}</Text>
-                </View>
+                <Mail size={17} color="#BFDBFE" />
+                <Text style={styles.channelValue}>{home.links.email}</Text>
               </Pressable>
 
               <Pressable
-                onPress={() => Linking.openURL(`tel:${profile.links.phone.replace(/\s+/g, '')}`)}
+                onPress={() => Linking.openURL(`tel:${home.links.phone.replace(/\s+/g, '')}`)}
                 style={styles.channelRow}
               >
-                <View style={styles.channelIcon}>
-                  <Phone size={18} color="#FFFFFF" />
-                </View>
-                <View style={styles.channelTextGroup}>
-                  <Text style={styles.channelLabel}>Phone</Text>
-                  <Text style={styles.channelValue}>{profile.links.phone}</Text>
-                </View>
+                <Phone size={17} color="#BFDBFE" />
+                <Text style={styles.channelValue}>{home.links.phone}</Text>
               </Pressable>
 
               <Pressable
-                onPress={() => Linking.openURL(profile.links.linkedin)}
+                onPress={() => Linking.openURL(home.links.linkedin)}
                 style={styles.channelRow}
               >
-                <View style={styles.channelIcon}>
-                  <Linkedin size={18} color="#FFFFFF" />
-                </View>
-                <View style={styles.channelTextGroup}>
-                  <Text style={styles.channelLabel}>LinkedIn</Text>
-                  <Text style={styles.channelValue}>Connect on LinkedIn</Text>
-                </View>
-              </Pressable>
-
-              <View style={styles.channelRow}>
-                <View style={styles.channelIcon}>
-                  <MapPin size={18} color="#FFFFFF" />
-                </View>
-                <View style={styles.channelTextGroup}>
-                  <Text style={styles.channelLabel}>Location</Text>
-                  <Text style={styles.channelValue}>{profile.location}</Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.socialStrip}>
-              <Pressable
-                onPress={() => Linking.openURL(profile.links.github)}
-                style={styles.socialBtn}
-              >
-                <Github size={16} color="#FFFFFF" />
-                <Text style={styles.socialBtnText}>GitHub</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => Linking.openURL(profile.links.resume)}
-                style={styles.socialBtn}
-              >
-                <FileText size={16} color="#FFFFFF" />
-                <Text style={styles.socialBtnText}>Resume</Text>
+                <Linkedin size={17} color="#BFDBFE" />
+                <Text style={styles.channelValue}>LinkedIn</Text>
               </Pressable>
             </View>
           </View>
 
-          {/* Right White Message Form */}
+          {/* Clean Message Form */}
           <View style={[styles.formCard, css('pf-card')]}>
-            <Text style={styles.formHeading}>Send a Message</Text>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Your Name</Text>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Name</Text>
               <TextInput
                 value={name}
                 onChangeText={setName}
-                placeholder="Jane Doe"
+                placeholder="Your name"
                 placeholderTextColor="#94A3B8"
                 style={styles.input}
               />
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Email Address</Text>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Email</Text>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
-                placeholder="jane@organization.com"
+                placeholder="you@example.com"
                 placeholderTextColor="#94A3B8"
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -183,76 +90,36 @@ export default function ContactSection({ profile, contact }) {
               />
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Subject</Text>
-              <TextInput
-                value={subject}
-                onChangeText={setSubject}
-                placeholder="Research collaboration, speaking invite, or role"
-                placeholderTextColor="#94A3B8"
-                style={styles.input}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Message</Text>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Message</Text>
               <TextInput
                 value={message}
                 onChangeText={setMessage}
-                placeholder="Write your message here..."
+                placeholder="Write your message..."
                 placeholderTextColor="#94A3B8"
                 multiline
-                numberOfLines={5}
+                numberOfLines={4}
                 style={[styles.input, styles.textArea]}
               />
             </View>
 
-            {status.text ? (
-              <View
-                style={[
-                  styles.statusBox,
-                  status.type === 'error' ? styles.statusError : styles.statusSuccess,
-                ]}
-              >
-                {status.type === 'success' ? (
-                  <CheckCircle2 size={16} color="#15803D" />
-                ) : null}
-                <Text
-                  style={[
-                    styles.statusText,
-                    status.type === 'error' ? styles.statusErrorText : styles.statusSuccessText,
-                  ]}
-                >
-                  {status.text}
-                </Text>
-              </View>
-            ) : null}
+            {notice ? <Text style={styles.noticeText}>{notice}</Text> : null}
 
-            <Pressable
-              onPress={handleSubmit}
-              disabled={submitting}
-              style={[styles.submitBtn, css('pf-btn-primary')]}
-            >
-              <Send size={16} color="#FFFFFF" />
-              <Text style={styles.submitBtnText}>
-                {submitting ? 'Sending...' : 'Send Message'}
-              </Text>
+            <Pressable onPress={handleSubmit} style={[styles.submitBtn, css('pf-btn-blue')]}>
+              <Send size={15} color="#FFFFFF" />
+              <Text style={styles.submitText}>Send Message</Text>
             </Pressable>
           </View>
         </View>
 
-        {/* Footer */}
         <View style={styles.footer}>
-          <View>
-            <Text style={styles.footerBrand}>{profile.name}</Text>
-            <Text style={styles.footerCopy}>
-              © {new Date().getFullYear()} {profile.name}. Crafted with React Native Web &amp; CSS.
-            </Text>
-          </View>
+          <Text style={styles.footerText}>
+            © {new Date().getFullYear()} {home.name}
+          </Text>
 
-          <Pressable onPress={() => scrollToSection('home')} style={styles.backToTopBtn}>
-            <ArrowUp size={15} color="#1D4ED8" />
-            <Text style={styles.backToTopText}>Back to Top</Text>
+          <Pressable onPress={() => scrollToSection('home')} style={styles.topBtn}>
+            <ArrowUp size={14} color="#1D4ED8" />
+            <Text style={styles.topBtnText}>Top</Text>
           </Pressable>
         </View>
       </View>
@@ -263,207 +130,118 @@ export default function ContactSection({ profile, contact }) {
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingTop: 76,
-    paddingBottom: 42,
+    paddingTop: 64,
+    paddingBottom: 36,
   },
   container: {
-    maxWidth: 1180,
+    maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 24,
   },
   infoPanel: {
-    borderRadius: 24,
-    padding: 30,
+    borderRadius: 14,
+    padding: 28,
     justifyContent: 'space-between',
   },
-  panelTitle: {
-    fontSize: 25,
-    lineHeight: 33,
-    fontWeight: '800',
+  panelHeading: {
+    fontSize: 22,
+    fontWeight: '700',
     color: '#FFFFFF',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-    marginBottom: 10,
+    marginBottom: 8,
   },
-  panelSub: {
+  panelText: {
     fontSize: 14.5,
-    lineHeight: 23,
+    lineHeight: 22,
     color: '#DBEAFE',
-    marginBottom: 26,
+    marginBottom: 24,
   },
   channelList: {
-    gap: 16,
-    marginBottom: 28,
+    gap: 14,
   },
   channelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-  },
-  channelIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  channelTextGroup: {
-    flex: 1,
-  },
-  channelLabel: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#BFDBFE',
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
+    gap: 12,
   },
   channelValue: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 14.5,
+    fontWeight: '500',
     color: '#FFFFFF',
-    marginTop: 2,
-  },
-  socialStrip: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    paddingTop: 18,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  socialBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    paddingVertical: 9,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-  },
-  socialBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '700',
   },
   formCard: {
-    borderRadius: 24,
-    padding: 30,
+    borderRadius: 14,
+    padding: 26,
   },
-  formHeading: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: '#0B2D6B',
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-    marginBottom: 20,
+  fieldGroup: {
+    marginBottom: 14,
   },
-  inputGroup: {
-    marginBottom: 16,
-  },
-  inputLabel: {
+  label: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E3A8A',
+    fontWeight: '600',
+    color: '#0F295C',
     marginBottom: 6,
   },
   input: {
     backgroundColor: '#F8FBFF',
     borderWidth: 1,
     borderColor: '#CBD5E1',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     fontSize: 14.5,
     color: '#0F172A',
   },
   textArea: {
-    minHeight: 118,
+    minHeight: 100,
     textAlignVertical: 'top',
   },
-  statusBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    marginBottom: 16,
-  },
-  statusSuccess: {
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1,
-    borderColor: '#BBF7D0',
-  },
-  statusError: {
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
-  statusText: {
+  noticeText: {
     fontSize: 13.5,
-    fontWeight: '600',
-    flex: 1,
-  },
-  statusSuccessText: {
-    color: '#15803D',
-  },
-  statusErrorText: {
-    color: '#B91C1C',
+    color: '#1D4ED8',
+    marginBottom: 12,
   },
   submitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 12,
+    paddingVertical: 12,
+    borderRadius: 8,
   },
-  submitBtnText: {
+  submitText: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 14.5,
+    fontWeight: '600',
   },
   footer: {
-    marginTop: 64,
-    paddingTop: 26,
+    marginTop: 48,
+    paddingTop: 22,
     borderTopWidth: 1,
-    borderTopColor: '#DBEAFE',
+    borderTopColor: '#E2E8F0',
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 16,
   },
-  footerBrand: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#0B2D6B',
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-  },
-  footerCopy: {
+  footerText: {
     fontSize: 13.5,
     color: '#64748B',
-    marginTop: 4,
   },
-  backToTopBtn: {
+  topBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#EFF6FF',
+    gap: 5,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
     borderWidth: 1,
     borderColor: '#BFDBFE',
-    paddingVertical: 9,
-    paddingHorizontal: 15,
-    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
   },
-  backToTopText: {
-    fontSize: 13.5,
-    fontWeight: '700',
+  topBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
     color: '#1D4ED8',
   },
 });
