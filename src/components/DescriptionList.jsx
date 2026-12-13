@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { splitDescriptionPoints } from '../services/googleSheetService';
+import FormattedText from './FormattedText';
 
 export default function DescriptionList({ description, style, containerStyle }) {
   const points = splitDescriptionPoints(description);
@@ -11,7 +12,7 @@ export default function DescriptionList({ description, style, containerStyle }) 
       {points.map((point, index) => (
         <View key={`${index}-${point}`} style={styles.row}>
           <Text style={styles.bullet}>•</Text>
-          <Text style={[styles.text, style]}>{point}</Text>
+          <FormattedText style={[styles.text, style]}>{point}</FormattedText>
         </View>
       ))}
     </View>
@@ -34,5 +35,6 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+    textAlign: 'justify',
   },
 });

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Check, Copy, FileText, Linkedin, Mail, Phone } from 'lucide-react';
+import { Check, Copy, Github, Linkedin, Mail, Phone } from 'lucide-react';
 import { css } from '../utils/rnCss';
+import FormattedText from './FormattedText';
 
 export default function HeroSection({ home }) {
   const { width } = useWindowDimensions();
@@ -33,14 +34,18 @@ export default function HeroSection({ home }) {
           {/* Single-View Split: Identity + Portrait */}
           <View style={[styles.split, isStacked && styles.splitStacked]}>
             <View style={[styles.infoCol, isStacked && styles.infoColStacked]}>
-              <Text style={styles.greeting}>Hello, I&apos;m</Text>
               <Text style={[styles.name, isStacked && styles.nameMobile]}>{home.name}</Text>
+              <Text style={styles.designation}>{home.designation}</Text>
 
-              <View style={styles.designationPill}>
-                <Text style={styles.designation}>{home.designation}</Text>
-              </View>
-
-              <Text style={styles.about}>{home.about}</Text>
+              <FormattedText style={styles.about}>{home.about}</FormattedText>
+              {home.areasOfInterest ? (
+                <View style={styles.interests}>
+                  <Text style={styles.interestsTitle}>Areas of Interest</Text>
+                  <FormattedText style={styles.interestsText}>
+                    {home.areasOfInterest}
+                  </FormattedText>
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.photoCol}>
@@ -57,7 +62,7 @@ export default function HeroSection({ home }) {
             </View>
           </View>
 
-          {/* Direct Action Bar: LinkedIn, Mail ID, Phone, Resume */}
+          {/* Direct Action Bar */}
           <View style={styles.linksSection}>
             <View style={styles.linksRow}>
               {/* LinkedIn */}
@@ -72,6 +77,21 @@ export default function HeroSection({ home }) {
                   <Text style={styles.linkLabel}>LinkedIn</Text>
                   <Text style={styles.linkValue} numberOfLines={1}>
                     {home.links.linkedinLabel || home.links.linkedin}
+                  </Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                onPress={() => Linking.openURL(home.links.github)}
+                style={[styles.linkCard, css('pf-action-pill')]}
+              >
+                <View style={styles.iconCircleBlue}>
+                  <Github size={17} color="#1D4ED8" />
+                </View>
+                <View style={styles.linkTextCol}>
+                  <Text style={styles.linkLabel}>GitHub</Text>
+                  <Text style={styles.linkValue} numberOfLines={1}>
+                    {home.links.githubLabel || home.links.github}
                   </Text>
                 </View>
               </Pressable>
@@ -134,19 +154,6 @@ export default function HeroSection({ home }) {
                 </Pressable>
               </View>
 
-              {/* Resume */}
-              <Pressable
-                onPress={() => Linking.openURL(home.links.resume)}
-                style={[styles.resumeCard, css('pf-btn-primary')]}
-              >
-                <View style={styles.iconCircleWhite}>
-                  <FileText size={17} color="#FFFFFF" />
-                </View>
-                <View style={styles.linkTextCol}>
-                  <Text style={styles.resumeLabel}>Curriculum Vitae</Text>
-                  <Text style={styles.resumeValue}>View Resume</Text>
-                </View>
-              </Pressable>
             </View>
           </View>
         </View>
@@ -190,12 +197,6 @@ const styles = StyleSheet.create({
   infoColStacked: {
     width: '100%',
   },
-  greeting: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#2563EB',
-    marginBottom: 4,
-  },
   name: {
     fontSize: 48,
     lineHeight: 56,
@@ -203,32 +204,42 @@ const styles = StyleSheet.create({
     color: '#0B2D6B',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
     letterSpacing: -0.9,
-    marginBottom: 12,
+    marginBottom: 4,
   },
   nameMobile: {
     fontSize: 36,
     lineHeight: 44,
   },
-  designationPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-    paddingVertical: 7,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    marginBottom: 18,
-  },
   designation: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: '#1D4ED8',
+    fontSize: 19,
+    lineHeight: 28,
+    fontWeight: '600',
+    color: '#2563EB',
+    marginBottom: 18,
   },
   about: {
     fontSize: 16.5,
     lineHeight: 28,
     color: '#334155',
     maxWidth: 610,
+    textAlign: 'justify',
+  },
+  interests: {
+    marginTop: 16,
+    maxWidth: 610,
+  },
+  interestsTitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '700',
+    color: '#0B2D6B',
+    marginBottom: 2,
+  },
+  interestsText: {
+    fontSize: 14.5,
+    lineHeight: 22,
+    fontWeight: '700',
+    color: '#1D4ED8',
   },
   photoCol: {
     flex: 0.75,
@@ -322,36 +333,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6,
-  },
-  resumeCard: {
-    flexGrow: 1,
-    flexBasis: 205,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 16,
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-  },
-  iconCircleWhite: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resumeLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#DBEAFE',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  resumeValue: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginTop: 2,
   },
 });

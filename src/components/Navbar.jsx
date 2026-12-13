@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { FileText, Menu, X } from 'lucide-react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Menu, X } from 'lucide-react';
 import { css, scrollToSection } from '../utils/rnCss';
 
 const NAV_ITEMS = [
@@ -8,8 +8,10 @@ const NAV_ITEMS = [
   { id: 'experience', label: 'Experience' },
   { id: 'leadership', label: 'Leadership' },
   { id: 'research', label: 'Research' },
-  { id: 'education', label: 'Education' },
   { id: 'projects', label: 'Projects' },
+  { id: 'professional-engagement', label: 'Professional Engagement' },
+  { id: 'education', label: 'Education' },
+  { id: 'testimonials', label: 'Testimonials' },
   { id: 'talks', label: 'Talks' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'contact', label: 'Contact' },
@@ -20,13 +22,6 @@ export default function Navbar({ home, activeSection, isScrolled }) {
   const isCompact = width < 1040;
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const initials = home.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-
   const handleNavigate = (id) => {
     setMenuOpen(false);
     scrollToSection(id);
@@ -36,9 +31,6 @@ export default function Navbar({ home, activeSection, isScrolled }) {
     <View style={[styles.navbar, css('pf-navbar', isScrolled && 'pf-navbar-scrolled')]}>
       <View style={styles.inner}>
         <Pressable onPress={() => handleNavigate('home')} style={styles.brand}>
-          <View style={styles.monogram}>
-            <Text style={styles.monogramText}>{initials}</Text>
-          </View>
           <Text style={styles.brandName}>{home.name}</Text>
         </Pressable>
 
@@ -61,25 +53,15 @@ export default function Navbar({ home, activeSection, isScrolled }) {
           </View>
         ) : null}
 
-        <View style={styles.rightCol}>
-          {!isCompact ? (
-            <Pressable
-              onPress={() => Linking.openURL(home.links.resume)}
-              style={[styles.resumeBtn, css('pf-btn-primary')]}
-            >
-              <FileText size={14} color="#FFFFFF" />
-              <Text style={styles.resumeText}>Resume</Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              accessibilityLabel="Toggle navigation menu"
-              onPress={() => setMenuOpen((prev) => !prev)}
-              style={styles.menuBtn}
-            >
-              {menuOpen ? <X size={20} color="#0B2D6B" /> : <Menu size={20} color="#0B2D6B" />}
-            </Pressable>
-          )}
-        </View>
+        {isCompact ? (
+          <Pressable
+            accessibilityLabel="Toggle navigation menu"
+            onPress={() => setMenuOpen((prev) => !prev)}
+            style={styles.menuBtn}
+          >
+            {menuOpen ? <X size={20} color="#0B2D6B" /> : <Menu size={20} color="#0B2D6B" />}
+          </Pressable>
+        ) : null}
       </View>
 
       {isCompact && menuOpen ? (
@@ -98,16 +80,6 @@ export default function Navbar({ home, activeSection, isScrolled }) {
               </Pressable>
             );
           })}
-          <Pressable
-            onPress={() => {
-              setMenuOpen(false);
-              Linking.openURL(home.links.resume);
-            }}
-            style={[styles.mobileResumeBtn, css('pf-btn-primary')]}
-          >
-            <FileText size={15} color="#FFFFFF" />
-            <Text style={styles.resumeText}>Resume</Text>
-          </Pressable>
         </View>
       ) : null}
     </View>
@@ -131,21 +103,6 @@ const styles = StyleSheet.create({
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-  },
-  monogram: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#1D4ED8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  monogramText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '800',
-    letterSpacing: 0.4,
   },
   brandName: {
     fontSize: 16,
@@ -169,23 +126,6 @@ const styles = StyleSheet.create({
   },
   navTextActive: {
     color: '#1D4ED8',
-    fontWeight: '700',
-  },
-  rightCol: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  resumeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-  },
-  resumeText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
     fontWeight: '700',
   },
   menuBtn: {
@@ -223,14 +163,5 @@ const styles = StyleSheet.create({
   mobileLinkTextActive: {
     color: '#1D4ED8',
     fontWeight: '700',
-  },
-  mobileResumeBtn: {
-    marginTop: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 11,
-    borderRadius: 10,
   },
 });

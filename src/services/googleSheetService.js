@@ -111,13 +111,14 @@ function formatDateRange(start, end) {
   const s = String(start || '').trim();
   const e = String(end || '').trim();
   if (s && e) return `${s} – ${e}`;
-  return s || e || '';
+  if (s) return `${s} – Present`;
+  return e;
 }
 
 export function splitDescriptionPoints(raw) {
   return String(raw || '')
     .split(/\r?\n/)
-    .map((point) => point.trim().replace(/^[-*•]\s*/, ''))
+    .map((point) => point.trim().replace(/^(?:[-•]\s+|\*(?!\*)\s+)/, ''))
     .filter(Boolean);
 }
 
@@ -180,11 +181,25 @@ export function resolveVideoPlayer(url) {
 export async function fetchAllPortfolioSheets() {
   const { tabs } = SHEET_CONFIG;
 
-  const [expCsv, leadCsv, resCsv, eduCsv, projCsv, talkCsv, galCsv] = await Promise.all([
+  const [
+    expCsv,
+    leadCsv,
+    resCsv,
+    professionalEngagementCsv,
+    eduCsv,
+    testimonialsCsv,
+    projCsv,
+    talkCsv,
+    galCsv,
+  ] = await Promise.all([
     fetchTabCsv(tabs.experience),
     fetchTabCsv(tabs.leadership),
     fetchTabCsv(tabs.research),
+    tabs.professionalEngagement
+      ? fetchTabCsv(tabs.professionalEngagement)
+      : Promise.resolve(''),
     fetchTabCsv(tabs.education),
+    tabs.testimonials ? fetchTabCsv(tabs.testimonials) : Promise.resolve(''),
     fetchTabCsv(tabs.projects),
     fetchTabCsv(tabs.talks),
     fetchTabCsv(tabs.gallery),
@@ -215,6 +230,14 @@ export async function fetchAllPortfolioSheets() {
     images: splitMediaUrls(r.images),
   }));
 
+  const professionalEngagement = professionalEngagementCsv
+    ? mapCsvToObjects(professionalEngagementCsv).map((r, i) => ({
+        id: r.sno || `engagement-${i}`,
+        title: r.title || '',
+        photos: splitMediaUrls(r.photos),
+      }))
+    : [];
+
   const education = mapCsvToObjects(eduCsv).map((r, i) => ({
     id: r.sno || `edu-${i}`,
     institutionName: r['institution name'] || '',
@@ -222,6 +245,17 @@ export async function fetchAllPortfolioSheets() {
     degreeName: r['degree name'] || '',
     period: formatDateRange(r['start month , year'], r['end month , year']),
   }));
+
+  const testimonials = testimonialsCsv
+    ? mapCsvToObjects(testimonialsCsv).map((r, i) => ({
+        id: r.sno || `testimonial-${i}`,
+        name: r.name || '',
+        photo: splitMediaUrls(r.photo)[0] || '',
+        designation: r.designation || '',
+        institution: r.institution || '',
+        content: r.content || '',
+      }))
+    : [];
 
   const projects = mapCsvToObjects(projCsv).map((r, i) => ({
     id: r.sno || `proj-${i}`,
@@ -251,7 +285,9 @@ export async function fetchAllPortfolioSheets() {
     experiences,
     leadership,
     research,
+    professionalEngagement,
     education,
+    testimonials,
     projects,
     talks,
     gallery,

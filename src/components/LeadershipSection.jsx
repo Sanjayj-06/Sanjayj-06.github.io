@@ -10,7 +10,7 @@ export default function LeadershipSection({ leadership, loading, error }) {
   return (
     <View nativeID="leadership" style={[styles.section, css('pf-section-ice')]}>
       <View style={styles.container}>
-        <SectionHeader title="Leadership, Services & Experience" />
+        <SectionHeader title="Leadership Experience & services" />
 
         {leadership.length === 0 ? (
           <EmptySheetState loading={loading} error={error} tabName="leadership" />
@@ -18,8 +18,6 @@ export default function LeadershipSection({ leadership, loading, error }) {
           <View style={css('pf-grid-2')}>
             {leadership.map((item) => (
               <View key={item.id} style={[styles.card, css('pf-card')]}>
-                <View style={styles.topAccent} />
-
                 <View style={styles.cardInner}>
                   <View style={styles.topRow}>
                     {item.logo ? (
@@ -33,13 +31,13 @@ export default function LeadershipSection({ leadership, loading, error }) {
                       </View>
                     ) : (
                       <View style={styles.iconBadge}>
-                        <Users size={19} color="#FFFFFF" />
+                        <Users size={19} color="#475569" />
                       </View>
                     )}
 
                     {item.period ? (
                       <View style={styles.periodPill}>
-                        <Calendar size={12} color="#1D4ED8" />
+                        <Calendar size={12} color="#64748B" />
                         <Text style={styles.periodText}>{item.period}</Text>
                       </View>
                     ) : null}
@@ -78,16 +76,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   card: {
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  topAccent: {
-    height: 4,
-    width: '100%',
-    backgroundColor: '#2563EB',
+    borderRadius: 16,
   },
   cardInner: {
-    padding: 24,
+    padding: 22,
   },
   topRow: {
     flexDirection: 'row',
@@ -115,7 +107,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#1D4ED8',
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -123,9 +117,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F8FAFC',
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: '#E2E8F0',
     paddingVertical: 5,
     paddingHorizontal: 11,
     borderRadius: 999,
@@ -133,19 +127,19 @@ const styles = StyleSheet.create({
   periodText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1E3A8A',
+    color: '#475569',
   },
   role: {
     fontSize: 19,
     lineHeight: 26,
-    fontWeight: '800',
+    fontWeight: '700',
     color: '#0B2D6B',
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
   },
   org: {
     fontSize: 14.5,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#475569',
     marginTop: 4,
   },
   description: {

@@ -122,8 +122,6 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 20,
     padding: 26,
-    borderLeftWidth: 4,
-    borderLeftColor: '#1D4ED8',
   },
   headerRow: {
     flexDirection: 'row',

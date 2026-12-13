@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ArrowUp, FileText, Linkedin, Mail, Phone, Send } from 'lucide-react';
+import { ArrowUp, Linkedin, Mail, Phone, Send } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 import { css, scrollToSection } from '../utils/rnCss';
 
@@ -86,15 +86,6 @@ export default function ContactSection({ home }) {
               </View>
             </View>
 
-            <View style={styles.bottomActions}>
-              <Pressable
-                onPress={() => Linking.openURL(home.links.resume)}
-                style={styles.resumePill}
-              >
-                <FileText size={15} color="#FFFFFF" />
-                <Text style={styles.resumePillText}>View Resume</Text>
-              </Pressable>
-            </View>
           </View>
 
           {/* Right Elevated White Form */}
@@ -253,28 +244,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#FFFFFF',
     marginTop: 2,
-  },
-  bottomActions: {
-    paddingTop: 18,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.18)',
-    flexDirection: 'row',
-  },
-  resumePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 11,
-  },
-  resumePillText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '700',
   },
   formCard: {
     borderRadius: 24,

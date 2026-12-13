@@ -7,7 +7,9 @@ import HeroSection from './components/HeroSection';
 import ExperienceSection from './components/ExperienceSection';
 import LeadershipSection from './components/LeadershipSection';
 import ResearchSection from './components/ResearchSection';
+import ProfessionalEngagementSection from './components/ProfessionalEngagementSection';
 import EducationSection from './components/EducationSection';
+import TestimonialsSection from './components/TestimonialsSection';
 import ProjectsSection from './components/ProjectsSection';
 import TalksSection from './components/TalksSection';
 import GallerySection from './components/GallerySection';
@@ -18,8 +20,10 @@ const SECTION_IDS = [
   'experience',
   'leadership',
   'research',
-  'education',
   'projects',
+  'professional-engagement',
+  'education',
+  'testimonials',
   'talks',
   'gallery',
   'contact',
@@ -29,7 +33,9 @@ const INITIAL_SHEETS = {
   experiences: [],
   leadership: [],
   research: [],
+  professionalEngagement: [],
   education: [],
+  testimonials: [],
   projects: [],
   talks: [],
   gallery: [],
@@ -117,13 +123,23 @@ export default function App() {
         loading={loading}
         error={error}
       />
+      <ProjectsSection
+        projects={sheetData.projects}
+        loading={loading}
+        error={error}
+      />
+      <ProfessionalEngagementSection
+        engagements={sheetData.professionalEngagement}
+        loading={loading}
+        error={error}
+      />
       <EducationSection
         education={sheetData.education}
         loading={loading}
         error={error}
       />
-      <ProjectsSection
-        projects={sheetData.projects}
+      <TestimonialsSection
+        testimonials={sheetData.testimonials}
         loading={loading}
         error={error}
       />

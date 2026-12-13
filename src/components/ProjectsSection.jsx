@@ -27,9 +27,7 @@ export default function ProjectsSection({ projects, loading, error }) {
                       accessibilityLabel={project.name || 'Project preview'}
                     />
                   </View>
-                ) : (
-                  <View style={styles.topAccent} />
-                )}
+                ) : null}
 
                 <View style={styles.body}>
                   {project.name ? <Text style={styles.title}>{project.name}</Text> : null}
@@ -78,11 +76,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 22,
     overflow: 'hidden',
-  },
-  topAccent: {
-    height: 4,
-    width: '100%',
-    backgroundColor: '#2563EB',
   },
   imageWrap: {
     width: '100%',
