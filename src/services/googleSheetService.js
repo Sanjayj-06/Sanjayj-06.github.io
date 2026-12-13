@@ -107,6 +107,19 @@ function splitMediaUrls(raw) {
     .filter((s) => /^https?:\/\//i.test(s) || s.startsWith('./') || s.startsWith('/'));
 }
 
+function collectResearchImages(record) {
+  const imageHeaders = Object.keys(record)
+    .filter((key) => /^(?:images?|image\s*\d+)$/.test(key))
+    .sort((a, b) => {
+      const aNumber = Number(a.match(/(\d+)$/)?.[1] || 0);
+      const bNumber = Number(b.match(/(\d+)$/)?.[1] || 0);
+      if (aNumber !== bNumber) return aNumber - bNumber;
+      return a.localeCompare(b);
+    });
+
+  return [...new Set(imageHeaders.flatMap((key) => splitMediaUrls(record[key])))];
+}
+
 function formatDateRange(start, end) {
   const s = String(start || '').trim();
   const e = String(end || '').trim();
@@ -225,7 +238,7 @@ export async function fetchAllPortfolioSheets() {
     id: r.sno || `res-${i}`,
     title: r['research title'] || '',
     description: collectDescriptionPoints(r),
-    images: splitMediaUrls(r.images),
+    images: collectResearchImages(r),
   }));
 
   const professionalEngagement = professionalEngagementCsv
