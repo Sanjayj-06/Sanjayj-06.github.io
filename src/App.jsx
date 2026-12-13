@@ -17,8 +17,8 @@ import ContactSection from './components/ContactSection';
 const SECTION_IDS = [
   'home',
   'experience',
-  'projects',
   'research',
+  'projects',
   'leadership',
   'professional-engagement',
   'education',
@@ -110,13 +110,13 @@ export default function App() {
         loading={loading}
         error={error}
       />
-      <ProjectsSection
-        projects={sheetData.projects}
+      <ResearchSection
+        research={sheetData.research}
         loading={loading}
         error={error}
       />
-      <ResearchSection
-        research={sheetData.research}
+      <ProjectsSection
+        projects={sheetData.projects}
         loading={loading}
         error={error}
       />

@@ -6,8 +6,8 @@ import { css, scrollToSection } from '../utils/rnCss';
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
   { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
   { id: 'research', label: 'Research' },
+  { id: 'projects', label: 'Projects' },
   { id: 'leadership', label: 'Leadership' },
   { id: 'professional-engagement', label: 'Professional Engagement' },
   { id: 'education', label: 'Education' },

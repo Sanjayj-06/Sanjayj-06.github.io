@@ -5,8 +5,8 @@ Minimalist Blue & White portfolio website built with **React Native Web + CSS** 
 ## Sections
 1. **Home** — Single-screen layout with Photo, Name, Designation, About Me, and direct links (LinkedIn, GitHub, Mail ID, Phone) configured in [`src/data/homeConfig.js`](src/data/homeConfig.js)
 2. **Experience** (`experience` sheet tab)
-3. **Projects** (`Project` sheet tab)
-4. **Research & Presentations** (`Research` sheet tab)
+3. **Research & Presentations** (`Research` sheet tab)
+4. **Projects** (`Project` sheet tab)
 5. **Leadership Experience & services** (`leadership` sheet tab)
 6. **Professional Engagement** (`Professional Engagement` sheet tab)
 7. **Education** (`Education` sheet tab)
