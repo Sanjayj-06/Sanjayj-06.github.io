@@ -25,7 +25,7 @@ export const homeConfig = {
   about:
     'My research lies at the intersection of **Software Engineering and Sustainability**, with a focus on developing efficient and sustainable software systems. Currently focusing on **Autonomous Software Engineering** and **AI4SE**. Experienced in research and software development, I am passionate about exploring innovative solutions to real-world challenges. I also bring strong leadership experience through organizing and leading technical events.',
   areasOfInterest:
-    'Development of AI driven Sustainable Software Systems, Reliable LLM Code Generation, Agentic AI in Software Engineering, Engineering Agentic Pipeline Framework',
+    'Development of AI driven Sustainable Software Systems , Reliable LLM Code Generation , Agentic AI in Software Engineering , Engineering Agentic Pipeline Framework',
   links: {
     linkedin: 'https://www.linkedin.com/in/sanjayj06',
     linkedinLabel: 'linkedin.com/in/sanjayj06/',
