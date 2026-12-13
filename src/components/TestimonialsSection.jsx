@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionHeader from './SectionHeader';
@@ -11,16 +11,6 @@ export default function TestimonialsSection({ testimonials, loading, error }) {
   const { width } = useWindowDimensions();
   const arrowOffset = width < 680 ? -16 : -56;
   const activeTestimonial = testimonials[activeIndex];
-
-  useEffect(() => {
-    if (testimonials.length < 2) return undefined;
-
-    const timer = setInterval(() => {
-      setActiveIndex((index) => (index + 1) % testimonials.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, [testimonials.length]);
 
   const showPrevious = () => {
     setActiveIndex((index) => (index - 1 + testimonials.length) % testimonials.length);
