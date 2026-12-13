@@ -6,14 +6,13 @@ import { css, scrollToSection } from '../utils/rnCss';
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
   { id: 'experience', label: 'Experience' },
-  { id: 'leadership', label: 'Leadership' },
-  { id: 'research', label: 'Research' },
   { id: 'projects', label: 'Projects' },
+  { id: 'research', label: 'Research' },
+  { id: 'leadership', label: 'Leadership' },
   { id: 'professional-engagement', label: 'Professional Engagement' },
   { id: 'education', label: 'Education' },
   { id: 'testimonials', label: 'Testimonials' },
   { id: 'talks', label: 'Talks' },
-  { id: 'gallery', label: 'Gallery' },
   { id: 'contact', label: 'Contact' },
 ];
 

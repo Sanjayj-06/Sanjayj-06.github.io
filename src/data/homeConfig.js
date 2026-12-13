@@ -16,7 +16,6 @@ export const SHEET_CONFIG = {
     education: '1598864178',
     testimonials: '1680456767',
     talks: '302480702',
-    gallery: '1622579095',
   },
 };
 

@@ -190,7 +190,6 @@ export async function fetchAllPortfolioSheets() {
     testimonialsCsv,
     projCsv,
     talkCsv,
-    galCsv,
   ] = await Promise.all([
     fetchTabCsv(tabs.experience),
     fetchTabCsv(tabs.leadership),
@@ -202,7 +201,6 @@ export async function fetchAllPortfolioSheets() {
     tabs.testimonials ? fetchTabCsv(tabs.testimonials) : Promise.resolve(''),
     fetchTabCsv(tabs.projects),
     fetchTabCsv(tabs.talks),
-    fetchTabCsv(tabs.gallery),
   ]);
 
   const experiences = mapCsvToObjects(expCsv).map((r, i) => ({
@@ -273,14 +271,6 @@ export async function fetchAllPortfolioSheets() {
     videoLink: r['video link'] || '',
   }));
 
-  const gallery = mapCsvToObjects(galCsv).flatMap((r, i) => {
-    const urls = splitMediaUrls(r.photos);
-    return urls.map((url, idx) => ({
-      id: `${r.sno || i}-${idx}`,
-      photo: url,
-    }));
-  });
-
   return {
     experiences,
     leadership,
@@ -290,6 +280,5 @@ export async function fetchAllPortfolioSheets() {
     testimonials,
     projects,
     talks,
-    gallery,
   };
 }

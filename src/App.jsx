@@ -12,20 +12,18 @@ import EducationSection from './components/EducationSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import ProjectsSection from './components/ProjectsSection';
 import TalksSection from './components/TalksSection';
-import GallerySection from './components/GallerySection';
 import ContactSection from './components/ContactSection';
 
 const SECTION_IDS = [
   'home',
   'experience',
-  'leadership',
-  'research',
   'projects',
+  'research',
+  'leadership',
   'professional-engagement',
   'education',
   'testimonials',
   'talks',
-  'gallery',
   'contact',
 ];
 
@@ -38,7 +36,6 @@ const INITIAL_SHEETS = {
   testimonials: [],
   projects: [],
   talks: [],
-  gallery: [],
 };
 
 export default function App() {
@@ -113,8 +110,8 @@ export default function App() {
         loading={loading}
         error={error}
       />
-      <LeadershipSection
-        leadership={sheetData.leadership}
+      <ProjectsSection
+        projects={sheetData.projects}
         loading={loading}
         error={error}
       />
@@ -123,8 +120,8 @@ export default function App() {
         loading={loading}
         error={error}
       />
-      <ProjectsSection
-        projects={sheetData.projects}
+      <LeadershipSection
+        leadership={sheetData.leadership}
         loading={loading}
         error={error}
       />
@@ -145,11 +142,6 @@ export default function App() {
       />
       <TalksSection
         talks={sheetData.talks}
-        loading={loading}
-        error={error}
-      />
-      <GallerySection
-        gallery={sheetData.gallery}
         loading={loading}
         error={error}
       />
